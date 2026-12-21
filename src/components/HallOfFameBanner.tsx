@@ -18,7 +18,7 @@ export const HallOfFameBanner: React.FC<HallOfFameBannerProps> = ({ winner }) =>
         </div>
         <div className="min-w-0">
           <div className="text-[11px] font-bold text-amber-300 flex items-center gap-1.5">
-            <span>{winner.week_label} {winner.region_name} 1위</span>
+            <span>{winner.week_label} 전국 1위</span>
             {winner.consecutive_wins >= 2 && (
               <span className="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 text-[10px] font-black">
                 {winner.consecutive_wins}주 연속 왕관

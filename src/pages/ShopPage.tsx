@@ -40,7 +40,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     onUpdateCosmetics({ ...cosmetics, frame: frameId });
     notify(
       isPaidPreview
-        ? `✨ '${label}' 일산동구 얼리어답터 무료 체험 장착 완료!`
+        ? `✨ '${label}' 얼리어답터 베타 무료 체험 장착 완료!`
         : `✅ '${label}' 장착 완료! 트랙 맵에 즉시 반영되었어요.`
     );
   };
@@ -49,7 +49,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     onUpdateCosmetics({ ...cosmetics, trail: trailId });
     notify(
       isPaidPreview
-        ? `✨ '${label}' 일산동구 얼리어답터 무료 체험 장착 완료!`
+        ? `✨ '${label}' 얼리어답터 베타 무료 체험 장착 완료!`
         : `✅ '${label}' 발자국 이펙트가 적용되었어요.`
     );
   };
@@ -58,7 +58,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     onUpdateCosmetics({ ...cosmetics, hat: hatId });
     notify(
       isPaidPreview
-        ? `✨ '${label}' 일산동구 얼리어답터 무료 체험 장착 완료!`
+        ? `✨ '${label}' 얼리어답터 베타 무료 체험 장착 완료!`
         : `✅ '${label}' 액세서리가 적용되었어요.`
     );
   };
@@ -84,7 +84,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           아바타 꾸미기 상점
         </h1>
         <p className="text-xs text-slate-400 mt-0.5">
-          트랙 맵 위 우리 아이를 꾸며보세요 · 일산동구 얼리어답터 전 아이템 무료 해금
+          트랙 맵 위 우리 아이를 꾸며보세요 · 얼리어답터 베타 전 아이템 무료 해금
         </p>
       </div>
 
@@ -121,7 +121,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
       <div className="rounded-2xl bg-indigo-500/10 border border-indigo-400/30 px-3.5 py-2.5 flex items-start gap-2.5 text-[11px] text-indigo-200 leading-relaxed">
         <Info className="w-4 h-4 text-indigo-300 shrink-0 mt-0.5" />
         <span>
-          핵심 산책·랭킹·주간 도장판과 <strong>Lv.1~Lv.6 자동 발자국 진화</strong>는 평생 100% 무료입니다. 시즌 꾸미기 아이템도 <strong>일산동구 얼리어답터 베타 기간</strong>에는 누구나 무료로 자유롭게 장착해 볼 수 있어요!
+          핵심 산책·랭킹·주간 도장판과 <strong>Lv.1~Lv.6 자동 발자국 진화</strong>는 평생 100% 무료입니다. 시즌 꾸미기 아이템도 <strong>얼리어답터 베타 베타 기간</strong>에는 누구나 무료로 자유롭게 장착해 볼 수 있어요!
         </span>
       </div>
 

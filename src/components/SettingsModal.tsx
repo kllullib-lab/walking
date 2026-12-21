@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { X, ShieldCheck, AlertOctagon, LogOut } from 'lucide-react';
-import { SELECTABLE_DONGS } from '../constants/regions';
 import type { Profile } from '../types/database';
 
 interface SettingsModalProps {
@@ -21,7 +20,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   onDeleteAccount,
 }) => {
   const [nickname, setNickname] = useState(profile.nickname);
-  const [regionCode, setRegionCode] = useState(profile.region_code);
   const [saving, setSaving] = useState(false);
   const [confirmDeleteText, setConfirmDeleteText] = useState('');
   const [showDeleteBox, setShowDeleteBox] = useState(false);
@@ -33,7 +31,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     if (!nickname.trim() || saving) return;
     setSaving(true);
     try {
-      await onUpdateProfile({ nickname: nickname.trim(), region_code: regionCode });
+      await onUpdateProfile({ nickname: nickname.trim(), region_code: profile.region_code || 'ALL' });
       onClose();
     } finally {
       setSaving(false);
@@ -44,7 +42,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     <div className="fixed inset-0 z-50 bg-black/75 flex items-end sm:items-center justify-center p-4">
       <div className="w-full max-w-md rounded-3xl bg-slate-900 border border-slate-800 p-5 space-y-5 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-black">계정 및 동네 설정</h2>
+          <h2 className="text-lg font-black">계정 설정</h2>
           <button type="button" onClick={onClose} className="p-1 text-slate-400">
             <X className="w-5 h-5" />
           </button>
@@ -63,21 +61,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
           </div>
 
-          <div>
-            <label className="text-xs text-slate-400 block mb-1">내 활동 동네 (고양시 일산동구)</label>
-            <select
-              value={regionCode}
-              onChange={(e) => setRegionCode(e.target.value)}
-              className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 text-sm text-white"
-            >
-              {SELECTABLE_DONGS.map((r) => (
-                <option key={r.code} value={r.code}>
-                  고양시 {r.district} {r.name}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <button
             type="submit"
             disabled={saving}
@@ -91,7 +74,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-3.5 text-xs text-emerald-200 flex gap-2.5">
           <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-emerald-400" />
           <p className="leading-relaxed">
-            산책왕은 <strong>위경도·이동경로·사진을 서버에 저장하지 않습니다.</strong> 오직 행정동 이름과 산책 거리(m)·시간만 안전하게 기록됩니다.
+            산책왕은 <strong>동네 정보·위경도·이동경로·사진을 서버에 저장하지 않습니다.</strong> 오직 닉네임과 산책 거리(m)·시간만 안전하게 기록됩니다.
           </p>
         </div>
 

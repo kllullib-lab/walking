@@ -205,3 +205,39 @@ test('inAppBrowser: 카톡·인스타·당근·네이버 인앱 감지 및 Andro
 test.after(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
+
+test('8. monthlyTheme 12개월 테마 및 3단계(5/15/25km) 진행률 검증', async () => {
+  const mod = await loadTsModule('src/utils/monthlyTheme.ts');
+  assert.equal(mod.MONTHLY_THEMES.length, 12);
+
+  // 1월 호수공원, 2월 롯데월드타워 확인 (KST 기준)
+  const jan = mod.getCurrentMonthlyTheme(new Date('2027-01-10T03:00:00Z'));
+  assert.equal(jan.month, 1);
+  assert.ok(jan.title.includes('호수공원'));
+  const feb = mod.getCurrentMonthlyTheme(new Date('2027-02-10T03:00:00Z'));
+  assert.equal(feb.month, 2);
+  assert.ok(feb.title.includes('롯데월드타워'));
+
+  // 3단계 진행률 검증: 0m -> tier 0, 6000m -> tier 1, 16000m -> tier 2, 26000m -> tier 3 완주
+  assert.equal(mod.computeMonthlyThemeProgress(0, new Date('2027-01-10T03:00:00Z')).achievedTier, 0);
+  const p1 = mod.computeMonthlyThemeProgress(6000, new Date('2027-01-10T03:00:00Z'));
+  assert.equal(p1.achievedTier, 1);
+  assert.equal(p1.remainingToNextM, 9000);
+  const p2 = mod.computeMonthlyThemeProgress(16000, new Date('2027-01-10T03:00:00Z'));
+  assert.equal(p2.achievedTier, 2);
+  const p3 = mod.computeMonthlyThemeProgress(26000, new Date('2027-01-10T03:00:00Z'));
+  assert.equal(p3.achievedTier, 3);
+  assert.equal(p3.isCompleted, true);
+  assert.equal(p3.progressPercent, 100);
+
+  // 월간 합산은 해당 KST 월 기록만 합산 (이전 달 제외)
+  const monthlyM = mod.computeMonthlyWalkDistanceM(
+    [
+      { distance_m: 3200, ended_at: '2026-12-20T05:00:00Z' },
+      { distance_m: 4800, ended_at: '2026-12-21T05:00:00Z' },
+      { distance_m: 9999, ended_at: '2026-11-25T05:00:00Z' },
+    ],
+    new Date('2026-12-21T12:00:00Z')
+  );
+  assert.equal(monthlyM, 8000);
+});

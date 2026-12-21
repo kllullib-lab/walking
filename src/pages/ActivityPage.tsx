@@ -3,6 +3,8 @@ import { Plus, Settings, Trash2, Calendar, Award } from 'lucide-react';
 import { WALKKING_LEVELS, getLevelByDistanceM } from '../utils/levelSystem';
 import { buildWeeklyStampBoard } from '../utils/stampSystem';
 import { formatDistanceKm, formatDuration } from '../utils/koreanParticle';
+import { computeMonthlyWalkDistanceM } from '../utils/monthlyTheme';
+import { MonthlyThemeBanner } from '../components/MonthlyThemeBanner';
 import type { Partner, Profile, WalkRecord } from '../types/database';
 
 interface ActivityPageProps {
@@ -23,6 +25,7 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
   onOpenSettings,
 }) => {
   const totalDistanceM = walks.reduce((acc, w) => acc + w.distance_m, 0);
+  const monthlyDistanceM = computeMonthlyWalkDistanceM(walks);
   const totalDurationSec = walks.reduce((acc, w) => acc + w.duration_sec, 0);
   const levelInfo = getLevelByDistanceM(totalDistanceM);
   const stampBoard = buildWeeklyStampBoard(walks);
@@ -48,7 +51,7 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h1 className="text-xl font-black">{profile.nickname}님의 활동</h1>
-          <p className="text-xs text-slate-400">📍 고양시 {profile.region_name}</p>
+          <p className="text-xs text-slate-400">🏆 전국 산책왕 · 누적 산책거리는 평생 기록</p>
         </div>
         <button
           type="button"
@@ -60,7 +63,10 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
         </button>
       </div>
 
-      {/* 산책왕 오리지널 6단계 계급 카드 */}
+      {/* v1.3 이번 달 테마 3단계 챌린지 요약 */}
+      <MonthlyThemeBanner monthlyDistanceM={monthlyDistanceM} compact />
+
+      {/* 산책왕 오리지널 6단계 계급 카드 (영구 누적, 리셋 없음) */}
       <div className="rounded-3xl bg-slate-900 border border-slate-800 p-5">
         <div className="flex items-center justify-between mb-2">
           <span

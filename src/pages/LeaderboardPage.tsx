@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
-import { Flag, ExternalLink, Trophy } from 'lucide-react';
-import { DISTRICT_ALL_CODE, ILSANDONG_REGIONS } from '../constants/regions';
+import { Flag, Trophy } from 'lucide-react';
 import { formatDistanceKm } from '../utils/koreanParticle';
 import {
   getEffectiveFrameClass,
@@ -9,7 +8,7 @@ import {
 } from '../utils/cosmetics';
 import { HallOfFameBanner } from '../components/HallOfFameBanner';
 import { StickyMyRankBar } from '../components/StickyMyRankBar';
-import { RegionRequestWidget } from '../components/RegionRequestWidget';
+import { MonthlyThemeBanner } from '../components/MonthlyThemeBanner';
 import {
   TrackMapLeaderboard,
   selectTrackVisibleEntries,
@@ -38,24 +37,21 @@ interface LeaderboardPageProps {
   onSubmitRegionRequest: (districtName: string, regionName: string) => Promise<void>;
   equippedCosmetics?: EquippedCosmetics;
   myLifetimeDistanceM?: number;
+  myMonthlyDistanceM?: number;
   onQuickSimulateWalk?: () => void;
 }
 
 export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
-  selectedRegionCode,
-  onChangeRegionCode,
   selectedLeague,
   onChangeLeague,
   entries,
   myUserId,
   hallOfFame,
-  sponsors,
-  regionRequests,
   onReportAbuse,
   onCheerNeighbor,
-  onSubmitRegionRequest,
   equippedCosmetics,
   myLifetimeDistanceM,
+  myMonthlyDistanceM,
   onQuickSimulateWalk,
 }) => {
   const [reportTarget, setReportTarget] = useState<LeaderboardEntry | null>(null);
@@ -64,11 +60,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
 
   const myCosmetics = equippedCosmetics ?? loadEquippedCosmetics();
 
-  const filtered = entries.filter(
-    (e) =>
-      e.league === selectedLeague &&
-      (selectedRegionCode === DISTRICT_ALL_CODE || e.region_code === selectedRegionCode)
-  );
+  const filtered = entries.filter((e) => e.league === selectedLeague);
 
   const ranked = [...filtered]
     .sort((a, b) => b.total_distance_m - a.total_distance_m)
@@ -76,11 +68,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
 
   const { visibleUserIds } = selectTrackVisibleEntries(ranked, myUserId);
   const myEntry = ranked.find((r) => r.user_id === myUserId) || null;
-  const activeSponsors = sponsors.filter(
-    (s) =>
-      s.is_active &&
-      (selectedRegionCode === DISTRICT_ALL_CODE || s.region_code === selectedRegionCode)
-  );
+
 
   const handleConfirmReport = async () => {
     if (!reportTarget) return;
@@ -119,24 +107,13 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         <div>
           <h1 className="text-xl font-black flex items-center gap-1.5">
             <Trophy className="w-5 h-5 text-amber-400" />
-            우리 동네 주간 산책왕
+            전국 주간 산책왕
           </h1>
-          <p className="text-xs text-slate-400">매주 월요일 00시(KST) 새 시즌 시작</p>
+          <p className="text-xs text-slate-400">주간 랭킹 매주 월요일 리셋 · 누적 거리는 평생 기록</p>
         </div>
-
-        {/* 초기 빈 동네 방지: 일산동구 전체 기본 + 개별 동 필터 */}
-        <select
-          value={selectedRegionCode}
-          onChange={(e) => onChangeRegionCode(e.target.value)}
-          className="rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs font-bold text-amber-300"
-          aria-label="동네 선택"
-        >
-          {ILSANDONG_REGIONS.map((r) => (
-            <option key={r.code} value={r.code}>
-              {r.name}
-            </option>
-          ))}
-        </select>
+        <span className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 shrink-0">
+          🇰🇷 전국 통합
+        </span>
       </div>
 
       {/* 강아지 / 솜뭉치 리그 탭 */}
@@ -161,6 +138,9 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         </button>
       </div>
 
+      {/* v1.3 월간 랜드마크 테마 3단계 챌린지 배너 */}
+      <MonthlyThemeBanner monthlyDistanceM={myMonthlyDistanceM ?? 0} />
+
       {/* 지난 주 명예의 전당 배너 */}
       <HallOfFameBanner winner={hallOfFame} />
 
@@ -175,24 +155,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         />
       )}
 
-      {/* 동네 로컬 스폰서 혜택 배너 */}
-      {activeSponsors.length > 0 && (
-        <a
-          href={activeSponsors[0].naver_map_url}
-          target="_blank"
-          rel="noreferrer"
-          className="block rounded-2xl bg-slate-900 border border-slate-800 p-3.5 hover:border-amber-400/50 transition"
-        >
-          <div className="flex items-center justify-between text-xs">
-            <span className="px-2 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold">
-              우리 동네 파트너 매장 · {activeSponsors[0].category}
-            </span>
-            <ExternalLink className="w-3.5 h-3.5 text-slate-500" />
-          </div>
-          <div className="text-sm font-bold mt-1.5">{activeSponsors[0].shop_name}</div>
-          <div className="text-xs text-slate-400 mt-0.5">{activeSponsors[0].benefit_text}</div>
-        </a>
-      )}
+
 
       {/* 하단 상시 노출 전체 순위 리스트 ('맵 표시' 배지 연동) */}
       <div className="space-y-2">
@@ -206,9 +169,9 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         {ranked.length === 0 ? (
           <div className="rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center space-y-2">
             <div className="text-3xl">🐾</div>
-            <p className="text-sm font-bold">이 동네의 첫 번째 1위 주인공이 되어보세요!</p>
+            <p className="text-sm font-bold">이번 주 전국 1위 주인공이 되어보세요!</p>
             <p className="text-xs text-slate-400">
-              상단 필터를 <strong>일산동구 전체</strong>로 바꾸면 구 전체 랭킹을 볼 수 있어요.
+              산책을 완료하면 전국 주간 트랙과 월간 테마 챌린지에 바로 반영돼요.
             </p>
           </div>
         ) : (
@@ -253,7 +216,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                       )}
                     </div>
                     <div className="text-xs text-slate-400 truncate">
-                      {entry.nickname} · {entry.region_name} · {entry.walk_count}회
+                      {entry.nickname} · 주간 {entry.walk_count}회
                     </div>
                   </div>
                 </div>
@@ -301,8 +264,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         )}
       </div>
 
-      {/* 타 지역 동네 개방 요청 위젯 */}
-      <RegionRequestWidget requests={regionRequests} onSubmitRequest={onSubmitRegionRequest} />
+
 
       {/* 51위 이하 포함 내 순위 하단 고정 바 */}
       <StickyMyRankBar myEntry={myEntry} />

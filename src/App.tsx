@@ -19,6 +19,7 @@ import { DISTRICT_ALL_CODE, ILSANDONG_REGIONS } from './constants/regions';
 import { isDemoMode, supabase } from './lib/supabase';
 import { INITIAL_DEMO_DATA } from './lib/mockMode';
 import { loadEquippedCosmetics, saveEquippedCosmetics } from './utils/cosmetics';
+import { computeMonthlyWalkDistanceM } from './utils/monthlyTheme';
 import type {
   AbuseReport,
   EquippedCosmetics,
@@ -34,9 +35,9 @@ import type {
 
 const GUEST_PROFILE: Profile = {
   id: 'guest-viewer',
-  nickname: '일산동구 구경꾼',
-  region_code: '4128510400',
-  region_name: '장항2동',
+  nickname: '전국 산책 구경꾼',
+  region_code: 'ALL',
+  region_name: '전국',
   is_admin: false,
   equipped_frame: 'auto',
   equipped_trail: 'none',
@@ -151,7 +152,7 @@ export const App: React.FC = () => {
           id: existingProfile.id,
           nickname: existingProfile.nickname || '산책왕',
           region_code: existingProfile.region_code || '4128510400',
-          region_name: matchedRegion ? matchedRegion.name : '장항2동',
+          region_name: matchedRegion ? matchedRegion.name : '전국',
           is_admin: Boolean(existingProfile.is_admin),
           equipped_frame: existingProfile.equipped_frame || 'auto',
           equipped_trail: existingProfile.equipped_trail || 'none',
@@ -173,7 +174,7 @@ export const App: React.FC = () => {
           id: user.id,
           nickname: defaultNick,
           region_code: defaultRegionCode,
-          region_name: '장항2동',
+          region_name: '전국',
           is_admin: false,
           equipped_frame: 'auto',
           equipped_trail: 'none',
@@ -318,6 +319,10 @@ export const App: React.FC = () => {
 
   const myLifetimeDistanceM = useMemo(
     () => walks.reduce((sum, w) => sum + w.distance_m, 0),
+    [walks]
+  );
+  const myMonthlyDistanceM = useMemo(
+    () => computeMonthlyWalkDistanceM(walks),
     [walks]
   );
 
@@ -711,7 +716,7 @@ export const App: React.FC = () => {
 
           {isGuest && (
             <div className="bg-[#FEE500] text-[#191919] text-xs font-black py-2 px-4 flex items-center justify-between gap-2">
-              <span className="truncate">👀 일산동구 트랙 구경 중 · 카카오 1초 로그인하고 함께 달리기 🐾</span>
+              <span className="truncate">👀 전국 트랙 구경 중 · 카카오 1초 로그인하고 월간 챌린지 도전 🐾</span>
               <button
                 type="button"
                 onClick={() => setGuestLoginPrompt('카카오 1초 로그인하고 우리 강아지도 트랙에 올려보세요 🐾')}
@@ -804,6 +809,7 @@ export const App: React.FC = () => {
                   onSubmitRegionRequest={handleSubmitRegionRequest}
                   equippedCosmetics={cosmetics}
                   myLifetimeDistanceM={myLifetimeDistanceM}
+                  myMonthlyDistanceM={myMonthlyDistanceM}
                   onQuickSimulateWalk={isDemoMode ? handleQuickSimulateWalk : undefined}
                 />
               }

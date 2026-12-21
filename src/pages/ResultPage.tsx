@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Camera, Download, Share2, CheckCircle2, Trash2, Sparkles } from 'lucide-react';
 import { formatDistanceKm, formatDuration, withWaGwa } from '../utils/koreanParticle';
 import { formatStampDateBadge } from '../utils/stampSystem';
+import { getCurrentMonthlyTheme } from '../utils/monthlyTheme';
 import type { PendingWalkDraft, Profile } from '../types/database';
 
 type CardSkin = 'dark' | 'gold' | 'hologram';
@@ -99,12 +100,13 @@ export const ResultPage: React.FC<ResultPageProps> = ({
         ctx.fillRect(0, 0, W, H);
       }
 
-      // 3. 상단 동네·리그 배지
+      // 3. 상단 월간 랜드마크 테마 배지 (동네 미노출)
+      const currentTheme = getCurrentMonthlyTheme();
       ctx.fillStyle = 'rgba(255,255,255,0.14)';
-      ctx.fillRect(64, 64, 420, 68);
+      ctx.fillRect(64, 64, 520, 68);
       ctx.fillStyle = '#fbbf24';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText(`📍 고양시 ${profile.region_name}`, 88, 110);
+      ctx.font = 'bold 32px sans-serif';
+      ctx.fillText(`${currentTheme.emoji} ${currentTheme.month}월 테마 · ${currentTheme.shortTitle}`, 88, 110, 472);
 
       // 4. 중앙 초대형 거리 텍스트
       ctx.fillStyle = '#ffffff';
@@ -142,11 +144,11 @@ export const ResultPage: React.FC<ResultPageProps> = ({
         1165
       );
 
-      // 6. v1.2.4 하단 동네 도전장 초대 배지 + 워터마크 (우측 도장과 비중첩)
+      // 6. v1.3 하단 전국 도전장 초대 배지 + 워터마크 (우측 도장과 비중첩)
       const rankBadgeLabel =
         myRank && myRank > 0 && myRank <= 50
-          ? `🏆 일산동구 ${myRank}위 · 우리 동네 산책왕 도전하기 🐾`
-          : `🏆 ${profile.region_name} 산책왕 도전하러 가기 🐾`;
+          ? `🏆 전국 ${myRank}위 · ${currentTheme.month}월 산책 챌린지 도전하기 🐾`
+          : `🏆 ${currentTheme.month}월 ${currentTheme.shortTitle} 챌린지 도전하기 🐾`;
       ctx.save();
       ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
@@ -246,8 +248,9 @@ export const ResultPage: React.FC<ResultPageProps> = ({
     const canvas = canvasRef.current;
     if (!canvas) return;
     const shareUrl = `${window.location.origin}/leaderboard`;
-    const rankPhrase = myRank && myRank <= 50 ? ` (일산동구 ${myRank}위 도전 중!)` : '';
-    const shareText = `${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 산책 완료!${rankPhrase} 집 주소 안 남는 일산동구 산책왕 같이 해요 🐾`;
+    const theme = getCurrentMonthlyTheme();
+    const rankPhrase = myRank && myRank <= 50 ? ` (전국 ${myRank}위 도전 중!)` : '';
+    const shareText = `${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 산책 완료!${rankPhrase} 동네·주소 안 남는 전국 산책왕 ${theme.month}월 ${theme.shortTitle} 챌린지 같이 해요 🐾`;
 
     try {
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -384,7 +387,7 @@ export const ResultPage: React.FC<ResultPageProps> = ({
             className="w-full py-4 rounded-2xl bg-amber-400 text-slate-950 font-black text-base flex items-center justify-center gap-2"
           >
             <Sparkles className="w-5 h-5" />
-            {saving ? '랭킹에 반영 중...' : '우리 동네 랭킹에 기록 등록하기'}
+            {saving ? '랭킹에 반영 중...' : '전국 랭킹 & 월간 챌린지에 등록하기'}
           </button>
           <button
             type="button"

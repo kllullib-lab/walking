@@ -132,7 +132,7 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
 
         {/* 랜드마크 라벨 */}
         <div className="absolute left-2.5 bottom-2 text-[10px] font-bold text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded-full border border-slate-800">
-          🏁 출발 · 장항2동 (0km)
+          🏁 출발 · 0km
         </div>
         <div className="absolute left-1/2 -translate-x-1/2 top-[44%] text-[10px] font-semibold text-emerald-300/80 bg-slate-950/75 px-2 py-0.5 rounded-full border border-emerald-500/20">
           🌳 정발산 공원 (10km)
@@ -226,7 +226,7 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
             </div>
             <div className="text-right text-[11px] font-bold text-emerald-300">
               {myEntry.rank === 1
-                ? '👑 이번 주 우리 동네 1위 수성 중!'
+                ? '👑 이번 주 전국 1위 수성 중!'
                 : aheadEntry
                 ? `${aheadEntry.rank}위 ${aheadEntry.partner_name}까지 ${formatDistanceKm(gapToAheadM)}km`
                 : '첫 산책 기록을 쌓아보세요!'}
