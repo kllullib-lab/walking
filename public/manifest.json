@@ -1,0 +1,19 @@
+{
+  "name": "나는야 산책왕이될꺼야",
+  "short_name": "산책왕",
+  "description": "집 주소 유출 없는 우리 동네 강아지·솜뭉치 산책 랭킹 PWA",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "lang": "ko",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
