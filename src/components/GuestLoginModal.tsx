@@ -29,7 +29,7 @@ export const GuestLoginModal: React.FC<GuestLoginModalProps> = ({
     try {
       await supabase.auth.signInWithOAuth({
         provider: 'kakao',
-        options: { redirectTo: window.location.origin, scopes: 'profile_nickname profile_image' },
+        options: { redirectTo: window.location.origin },
       });
     } finally {
       setSubmitting(false);
