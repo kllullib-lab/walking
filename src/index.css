@@ -23,3 +23,19 @@ body {
 .animate-walkking-bob {
   animation: walkking-bob 1.5s ease-in-out infinite;
 }
+
+@keyframes walkking-trail-shimmer {
+  0%,
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    filter: brightness(1.08);
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(0.88);
+    filter: brightness(0.85);
+  }
+}
+
+.animate-walkking-trail {
+  animation: walkking-trail-shimmer 1.8s ease-in-out infinite;
+}

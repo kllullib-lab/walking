@@ -82,7 +82,7 @@ export const WALKKING_LEVELS: WalkKingLevel[] = [
   {
     lv: 5,
     id: 'lv5_captain',
-    name: '일산 산책대장',
+    name: '전국 산책대장',
     minKm: 200,
     nextKm: 500,
     badgeColor: '#fbbf24',

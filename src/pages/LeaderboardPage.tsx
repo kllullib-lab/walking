@@ -9,6 +9,9 @@ import {
 import { HallOfFameBanner } from '../components/HallOfFameBanner';
 import { StickyMyRankBar } from '../components/StickyMyRankBar';
 import { MonthlyThemeBanner } from '../components/MonthlyThemeBanner';
+import { NewYearChallengeBanner } from '../components/NewYearChallengeBanner';
+import { QuickOnboardingCard } from '../components/QuickOnboardingCard';
+import { NEWYEAR_2027_FRAME_ID } from '../utils/newYearChallenge';
 import {
   TrackMapLeaderboard,
   selectTrackVisibleEntries,
@@ -20,6 +23,7 @@ import type {
   LeagueType,
   RegionRequest,
   Sponsor,
+  WalkRecord,
 } from '../types/database';
 
 interface LeaderboardPageProps {
@@ -39,6 +43,8 @@ interface LeaderboardPageProps {
   myLifetimeDistanceM?: number;
   myMonthlyDistanceM?: number;
   onQuickSimulateWalk?: () => void;
+  myWalks?: Pick<WalkRecord, 'distance_m' | 'ended_at'>[];
+  onUpdateCosmetics?: (next: EquippedCosmetics) => void;
 }
 
 export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
@@ -53,6 +59,8 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
   myLifetimeDistanceM,
   myMonthlyDistanceM,
   onQuickSimulateWalk,
+  myWalks = [],
+  onUpdateCosmetics,
 }) => {
   const [reportTarget, setReportTarget] = useState<LeaderboardEntry | null>(null);
   const [reportReason, setReportReason] = useState('차량/자전거 등 비정상 속도 의심');
@@ -116,6 +124,9 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         </span>
       </div>
 
+      {/* v1.3.3 첫 방문 10초 온보딩 3스텝 카드 */}
+      <QuickOnboardingCard />
+
       {/* 강아지 / 솜뭉치 리그 탭 */}
       <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800">
         <button
@@ -138,6 +149,21 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
         </button>
       </div>
 
+      {/* v1.3.2 2027 신년 첫 산책 챌린지 컴팩트 배너 (12/26~1/7 자동 표시) */}
+      <NewYearChallengeBanner
+        walks={myWalks}
+        cosmetics={myCosmetics}
+        onEquipNewYearFrame={
+          onUpdateCosmetics
+            ? () => {
+                onUpdateCosmetics({ ...myCosmetics, frame: NEWYEAR_2027_FRAME_ID });
+                setStatusNotice('🌅 2027 새해 해돋이 황금 프레임이 장착되었어요!');
+                window.setTimeout(() => setStatusNotice(null), 2400);
+              }
+            : undefined
+        }
+      />
+
       {/* v1.3 월간 랜드마크 테마 3단계 챌린지 배너 */}
       <MonthlyThemeBanner monthlyDistanceM={myMonthlyDistanceM ?? 0} />
 
@@ -156,6 +182,18 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
       )}
 
 
+
+      {/* v1.3.3 소수 참여(0~3명) 트랙 친화형 선두 유도 배지 */}
+      {ranked.length <= 3 && (
+        <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 px-3.5 py-2.5 flex items-center justify-between gap-2">
+          <p className="text-xs font-bold text-emerald-200 leading-snug">
+            베타 1기 선두 자리! 지금 걸으면 바로 TOP 3에 올라가요 🐾
+          </p>
+          <span className="shrink-0 rounded-lg bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">
+            TOP 3 기회
+          </span>
+        </div>
+      )}
 
       {/* 하단 상시 노출 전체 순위 리스트 ('맵 표시' 배지 연동) */}
       <div className="space-y-2">

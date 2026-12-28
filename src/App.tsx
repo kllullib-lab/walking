@@ -20,6 +20,7 @@ import { isDemoMode, supabase } from './lib/supabase';
 import { INITIAL_DEMO_DATA } from './lib/mockMode';
 import { loadEquippedCosmetics, saveEquippedCosmetics } from './utils/cosmetics';
 import { computeMonthlyWalkDistanceM } from './utils/monthlyTheme';
+import { captureEntrySession, markNewYearWelcomeShown, NEW_YEAR_WELCOME_MESSAGE, shouldShowNewYearWelcome , getStoredEntryRef, resolveInitialReferralSource } from './utils/referral';
 import type {
   AbuseReport,
   EquippedCosmetics,
@@ -82,6 +83,17 @@ export const App: React.FC = () => {
   const [partnerModalOpen, setPartnerModalOpen] = useState(false);
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [guestLoginPrompt, setGuestLoginPrompt] = useState<string | null>(null);
+  const [entryToast, setEntryToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const parsed = captureEntrySession(window.location.search);
+    if (shouldShowNewYearWelcome(parsed.event)) {
+      setEntryToast(NEW_YEAR_WELCOME_MESSAGE);
+      markNewYearWelcomeShown();
+      const timer = window.setTimeout(() => setEntryToast(null), 6000);
+      return () => window.clearTimeout(timer);
+    }
+  }, []);
 
   const isGuest = !isDemoMode && !signedIn;
 
@@ -157,6 +169,7 @@ export const App: React.FC = () => {
           equipped_frame: existingProfile.equipped_frame || 'auto',
           equipped_trail: existingProfile.equipped_trail || 'none',
           equipped_hat: existingProfile.equipped_hat || 'none',
+          referral_source: existingProfile.referral_source ?? null,
           created_at: existingProfile.created_at || new Date().toISOString(),
         };
       } else {
@@ -165,11 +178,25 @@ export const App: React.FC = () => {
           (user.user_metadata?.full_name as string | undefined) ||
           `산책왕${user.id.slice(0, 4)}`;
         const defaultRegionCode = '4128510400'; // 장항2동
-        await supabase.from('profiles').upsert({
+        const initialReferral = resolveInitialReferralSource(null, getStoredEntryRef());
+        const basePayload: {
+          id: string;
+          nickname: string;
+          region_code: string;
+          referral_source?: string;
+        } = {
           id: user.id,
           nickname: defaultNick,
           region_code: defaultRegionCode,
-        });
+        };
+        const payload = initialReferral
+          ? { ...basePayload, referral_source: initialReferral }
+          : basePayload;
+        const { error: upsertErr } = await supabase.from('profiles').upsert(payload);
+        if (upsertErr && initialReferral) {
+          // SQL 009 미적용 환경에서도 로그인·가입이 중단되지 않도록 안전 폴백
+          await supabase.from('profiles').upsert(basePayload);
+        }
         activeProfile = {
           id: user.id,
           nickname: defaultNick,
@@ -179,6 +206,7 @@ export const App: React.FC = () => {
           equipped_frame: 'auto',
           equipped_trail: 'none',
           equipped_hat: 'none',
+          referral_source: initialReferral,
           created_at: new Date().toISOString(),
         };
       }
@@ -742,6 +770,19 @@ export const App: React.FC = () => {
 
           <InstallPwaBanner />
 
+          {entryToast && (
+            <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-sm">
+              <button
+                type="button"
+                onClick={() => setEntryToast(null)}
+                className="w-full text-left px-4 py-3 rounded-2xl bg-amber-950/95 border border-amber-400/50 text-amber-100 text-xs font-semibold shadow-xl backdrop-blur flex items-center justify-between gap-2"
+              >
+                <span className="min-w-0 leading-snug">{entryToast}</span>
+                <span className="shrink-0 text-amber-300 text-[11px]">닫기</span>
+              </button>
+            </div>
+          )}
+
           <Routes>
             <Route
               path="/"
@@ -811,6 +852,8 @@ export const App: React.FC = () => {
                   myLifetimeDistanceM={myLifetimeDistanceM}
                   myMonthlyDistanceM={myMonthlyDistanceM}
                   onQuickSimulateWalk={isDemoMode ? handleQuickSimulateWalk : undefined}
+                  myWalks={walks}
+                  onUpdateCosmetics={handleUpdateCosmetics}
                 />
               }
             />

@@ -11,6 +11,7 @@ import {
 } from '../utils/cosmetics';
 import { WALKKING_LEVELS } from '../utils/levelSystem';
 import { buildWeeklyStampBoard } from '../utils/stampSystem';
+import { getNewYearChallengeState } from '../utils/newYearChallenge';
 
 interface ShopPageProps {
   primaryPartner: Partner;
@@ -29,6 +30,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 }) => {
   const [toast, setToast] = useState<string | null>(null);
   const stampBoard = buildWeeklyStampBoard(walks);
+  const nyState = getNewYearChallengeState(walks);
   const totalDistanceM = walks.reduce((sum, w) => sum + w.distance_m, 0);
 
   const notify = (msg: string) => {
@@ -110,9 +112,16 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           <p className="text-xs text-slate-400 mt-0.5 leading-relaxed">
             현재 <strong className="text-emerald-300">{previewTrail.label}</strong> 적용 중 · 랭킹 트랙 맵에 즉시 반영됩니다.
           </p>
-          <div className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            🍀 이번 주 완주 도장 {stampBoard.completedDays}/5일{' '}
-            {stampBoard.cloverRewardUnlocked ? '(클로버 프레임 해금!)' : ''}
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <div className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              🍀 이번 주 완주 도장 {stampBoard.completedDays}/5일{' '}
+              {stampBoard.cloverRewardUnlocked ? '(클로버 프레임 해금!)' : ''}
+            </div>
+            {(nyState.isTeaser || nyState.isActive || nyState.rewardUnlocked) && (
+              <div className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-200 border border-amber-400/40">
+                🌅 {nyState.rewardUnlocked ? `'${nyState.title}' 칭호 해금!` : '2027 신년 첫 산책 보상 대기중'}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -132,28 +141,52 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           {FRAME_ITEMS.map((item) => {
             const active = cosmetics.frame === item.id;
             const isPaidPreview = item.unlockType === 'shop_v13' || item.unlockType === 'rank_or_shop';
+            const isNewYearEvent = item.unlockType === 'event_newyear_2027';
+            const nyLocked = isNewYearEvent && !nyState.rewardUnlocked;
+            const subLabel =
+              item.unlockType === 'free'
+                ? '평생 무료'
+                : isNewYearEvent
+                ? nyState.rewardUnlocked
+                  ? '🌅 2027 신년 보상 해금 완료!'
+                  : '🔒 1/1~1/7 산책 1회 시 0원 해금'
+                : item.unlockType === 'stamp_5'
+                ? '🍀 주 5회 완주 도장 무료 보상'
+                : '🎁 얼리어답터 무료 체험';
             return (
               <button
                 key={item.id}
                 type="button"
-                onClick={() => equipFrame(item.id, item.name, isPaidPreview)}
+                onClick={() => {
+                  if (nyLocked) {
+                    notify('🌅 2027년 1월 1~7일 1회 이상 산책을 완료하면 무료로 자동 해금돼요!');
+                    return;
+                  }
+                  equipFrame(item.id, item.name, isPaidPreview);
+                }}
                 className={`rounded-2xl p-3.5 border text-left transition flex flex-col justify-between gap-2 ${
                   active
                     ? 'bg-amber-400/15 border-amber-400 text-white'
+                    : nyLocked
+                    ? 'bg-slate-900/60 border-amber-500/30 text-slate-400 hover:border-amber-400/50'
                     : 'bg-slate-900 border-slate-800 text-slate-300 hover:border-slate-700'
                 }`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-xl">{item.icon}</span>
-                  {active && (
+                  {active ? (
                     <span className="inline-flex items-center gap-0.5 text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950">
                       <Check className="w-3 h-3" /> 장착중
                     </span>
-                  )}
+                  ) : isNewYearEvent ? (
+                    <span className="text-[10px] font-black px-1.5 py-0.5 rounded-full bg-yellow-400/15 text-yellow-300 border border-yellow-400/30">
+                      0원 한정
+                    </span>
+                  ) : null}
                 </div>
                 <div>
                   <div className="text-xs font-bold">{item.name}</div>
-                  <div className="text-[10px] text-slate-400 mt-0.5">{item.unlockType === 'free' ? '평생 무료' : '🎁 얼리어답터 무료 체험'}</div>
+                  <div className="text-[10px] text-slate-400 mt-0.5">{subLabel}</div>
                 </div>
               </button>
             );

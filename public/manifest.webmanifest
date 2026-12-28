@@ -1,7 +1,7 @@
 {
   "name": "나는야 산책왕이될꺼야",
   "short_name": "산책왕",
-  "description": "집 주소·경로 비저장 안심 GPS 일산동구 강아지·솜뭉치 주간 산책 랭킹 PWA",
+  "description": "집 주소·경로 비저장 안심 GPS 전국 강아지·최애인형 주간 산책 랭킹 PWA",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

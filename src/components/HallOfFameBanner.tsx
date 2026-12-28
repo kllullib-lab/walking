@@ -1,6 +1,7 @@
-import React from 'react';
-import { Crown } from 'lucide-react';
+import React, { useState } from 'react';
+import { Crown, Share2, Check } from 'lucide-react';
 import { formatDistanceKm } from '../utils/koreanParticle';
+import { shareOrDownloadHallOfFameCard } from '../utils/hallOfFameCard';
 import type { HallOfFameWinner } from '../types/database';
 
 interface HallOfFameBannerProps {
@@ -8,7 +9,24 @@ interface HallOfFameBannerProps {
 }
 
 export const HallOfFameBanner: React.FC<HallOfFameBannerProps> = ({ winner }) => {
+  const [sharing, setSharing] = useState(false);
+  const [sharedStatus, setSharedStatus] = useState<'idle' | 'done'>('idle');
+
   if (!winner) return null;
+
+  const handleShare = async () => {
+    if (sharing) return;
+    setSharing(true);
+    try {
+      await shareOrDownloadHallOfFameCard(winner);
+      setSharedStatus('done');
+      setTimeout(() => setSharedStatus('idle'), 2200);
+    } catch {
+      // Canvas unavailable in restricted webview
+    } finally {
+      setSharing(false);
+    }
+  };
 
   return (
     <div className="rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/10 to-orange-500/20 border border-amber-400/40 p-4 flex items-center justify-between gap-3">
@@ -31,10 +49,26 @@ export const HallOfFameBanner: React.FC<HallOfFameBannerProps> = ({ winner }) =>
           </div>
         </div>
       </div>
-      <div className="text-right shrink-0">
-        <div className="text-sm font-black text-amber-400 tabular-nums">
-          {formatDistanceKm(winner.total_distance_m)}km
+      <div className="flex items-center gap-2 shrink-0">
+        <div className="text-right">
+          <div className="text-sm font-black text-amber-400 tabular-nums">
+            {formatDistanceKm(winner.total_distance_m)}km
+          </div>
         </div>
+        <button
+          type="button"
+          onClick={handleShare}
+          disabled={sharing}
+          aria-label="주간 1위 명예의 전당 포토카드 공유"
+          className="w-8 h-8 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 border border-amber-400/40 flex items-center justify-center text-amber-200 transition active:scale-95 disabled:opacity-50"
+          title="1위 트로피 포토카드 저장·공유"
+        >
+          {sharedStatus === 'done' ? (
+            <Check className="w-4 h-4 text-emerald-300" />
+          ) : (
+            <Share2 className="w-4 h-4" />
+          )}
+        </button>
       </div>
     </div>
   );

@@ -4,6 +4,11 @@ import { Camera, Download, Share2, CheckCircle2, Trash2, Sparkles } from 'lucide
 import { formatDistanceKm, formatDuration, withWaGwa } from '../utils/koreanParticle';
 import { formatStampDateBadge } from '../utils/stampSystem';
 import { getCurrentMonthlyTheme } from '../utils/monthlyTheme';
+import {
+  NEWYEAR_2027_EVENT_CODE,
+  NEWYEAR_2027_TITLE,
+  isNewYearChallengeActive,
+} from '../utils/newYearChallenge';
 import type { PendingWalkDraft, Profile } from '../types/database';
 
 type CardSkin = 'dark' | 'gold' | 'hologram';
@@ -100,13 +105,37 @@ export const ResultPage: React.FC<ResultPageProps> = ({
         ctx.fillRect(0, 0, W, H);
       }
 
-      // 3. 상단 월간 랜드마크 테마 배지 (동네 미노출)
-      const currentTheme = getCurrentMonthlyTheme();
+      // 3. 상단 월간 랜드마크 테마 배지 (동네 미노출) + 신년 첫 주 한정 황금 배지
+      const walkEndDate = new Date(activeDraft.endedAt);
+      const effectiveDate = Number.isNaN(walkEndDate.getTime()) ? new Date() : walkEndDate;
+      const currentTheme = getCurrentMonthlyTheme(effectiveDate);
+      const isNewYearWalk = isNewYearChallengeActive(effectiveDate);
+
       ctx.fillStyle = 'rgba(255,255,255,0.14)';
       ctx.fillRect(64, 64, 520, 68);
       ctx.fillStyle = '#fbbf24';
       ctx.font = 'bold 32px sans-serif';
       ctx.fillText(`${currentTheme.emoji} ${currentTheme.month}월 테마 · ${currentTheme.shortTitle}`, 88, 110, 472);
+
+      if (isNewYearWalk) {
+        ctx.save();
+        const nyGrad = ctx.createLinearGradient(608, 64, 1016, 132);
+        nyGrad.addColorStop(0, 'rgba(245, 158, 11, 0.34)');
+        nyGrad.addColorStop(1, 'rgba(234, 179, 8, 0.22)');
+        ctx.fillStyle = nyGrad;
+        ctx.strokeStyle = '#fde047';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.roundRect(608, 64, 408, 68, 18);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fef08a';
+        ctx.textAlign = 'center';
+        ctx.font = '900 28px sans-serif';
+        ctx.fillText(`🌅 ${NEWYEAR_2027_TITLE}`, 812, 108, 368);
+        ctx.restore();
+        ctx.textAlign = 'left';
+      }
 
       // 4. 중앙 초대형 거리 텍스트
       ctx.fillStyle = '#ffffff';
@@ -141,7 +170,8 @@ export const ResultPage: React.FC<ResultPageProps> = ({
       ctx.fillText(
         `시간 ${formatDuration(activeDraft.durationSec)} · 닉네임 ${profile.nickname}${coTag}`,
         64,
-        1165
+        1165,
+        650
       );
 
       // 6. v1.3 하단 전국 도전장 초대 배지 + 워터마크 (우측 도장과 비중첩)
@@ -166,16 +196,20 @@ export const ResultPage: React.FC<ResultPageProps> = ({
       ctx.font = 'bold 24px sans-serif';
       ctx.fillText('나는야 산책왕이될꺼야 · 집 주소·경로 비저장 안심 랭킹', 64, 1312);
 
-      // 7. v1.2 우측 하단 '🐾 산책 완료! MM.DD' 인장 도장 (로컬 Canvas 0 Bytes)
+      // 7. v1.3.2 우측 하단 인장 도장 (평시 '🐾 산책 완료!' / 신년 첫 주 '🌅 2027 새해 완주' 황금 스탬프, 0 Bytes)
       const stampText = formatStampDateBadge(activeDraft.endedAt);
       const stampParts = stampText.split(' ');
       const datePart = stampParts[stampParts.length - 1] || '';
       ctx.save();
       ctx.translate(875, 1135);
       ctx.rotate(-0.18);
-      const stampColor = skin === 'gold' ? '#fef08a' : '#fb7185';
+      const stampColor = isNewYearWalk ? '#fde047' : skin === 'gold' ? '#fef08a' : '#fb7185';
       ctx.strokeStyle = stampColor;
-      ctx.fillStyle = skin === 'gold' ? 'rgba(28,25,23,0.55)' : 'rgba(15,23,42,0.72)';
+      ctx.fillStyle = isNewYearWalk
+        ? 'rgba(69,26,3,0.78)'
+        : skin === 'gold'
+        ? 'rgba(28,25,23,0.55)'
+        : 'rgba(15,23,42,0.72)';
       ctx.lineWidth = 7;
       ctx.beginPath();
       ctx.arc(0, 0, 128, 0, Math.PI * 2);
@@ -183,18 +217,20 @@ export const ResultPage: React.FC<ResultPageProps> = ({
       ctx.stroke();
 
       ctx.lineWidth = 2.5;
+      if (isNewYearWalk) ctx.setLineDash([10, 6]);
       ctx.beginPath();
       ctx.arc(0, 0, 112, 0, Math.PI * 2);
       ctx.stroke();
+      ctx.setLineDash([]);
 
       ctx.fillStyle = stampColor;
       ctx.textAlign = 'center';
-      ctx.font = 'bold 34px sans-serif';
-      ctx.fillText('🐾 산책 완료!', 0, -14);
+      ctx.font = isNewYearWalk ? '900 28px sans-serif' : 'bold 34px sans-serif';
+      ctx.fillText(isNewYearWalk ? '🌅 2027 새해 완주' : '🐾 산책 완료!', 0, -14);
       ctx.font = '900 44px sans-serif';
       ctx.fillText(datePart, 0, 42);
-      ctx.font = 'bold 20px sans-serif';
-      ctx.fillText('WALKKING STAMP', 0, 78);
+      ctx.font = 'bold 19px sans-serif';
+      ctx.fillText(isNewYearWalk ? 'NEW YEAR 2027' : 'WALKKING STAMP', 0, 78);
       ctx.restore();
       ctx.textAlign = 'left';
     };
@@ -244,13 +280,19 @@ export const ResultPage: React.FC<ResultPageProps> = ({
     window.setTimeout(() => setShareFeedback(null), 3200);
   };
 
+  const isNewYearWalkUi = isNewYearChallengeActive(new Date(activeDraft.endedAt));
+
   const handleShareCard = async () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-    const shareUrl = `${window.location.origin}/leaderboard`;
-    const theme = getCurrentMonthlyTheme();
+    const shareUrl = isNewYearWalkUi
+      ? `${window.location.origin}/leaderboard?event=${NEWYEAR_2027_EVENT_CODE}&ref=ny2027_card`
+      : `${window.location.origin}/leaderboard`;
+    const theme = getCurrentMonthlyTheme(new Date(activeDraft.endedAt));
     const rankPhrase = myRank && myRank <= 50 ? ` (전국 ${myRank}위 도전 중!)` : '';
-    const shareText = `${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 산책 완료!${rankPhrase} 동네·주소 안 남는 전국 산책왕 ${theme.month}월 ${theme.shortTitle} 챌린지 같이 해요 🐾`;
+    const shareText = isNewYearWalkUi
+      ? `🌅 2027 새해 첫 산책 완주! ${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 걸었어요${rankPhrase} 1월 첫 주 한정 0원 황금 프레임 받으러 가요 🐾`
+      : `${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 산책 완료!${rankPhrase} 동네·주소 안 남는 전국 산책왕 ${theme.month}월 ${theme.shortTitle} 챌린지 같이 해요 🐾`;
 
     try {
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -316,6 +358,13 @@ export const ResultPage: React.FC<ResultPageProps> = ({
         <h1 className="text-xl font-black">산책 완료! 1초 인증카드</h1>
         <span className="text-xs text-slate-400">서버 이미지 저장 0 Bytes</span>
       </div>
+
+      {isNewYearWalkUi && (
+        <div className="rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-400/15 to-orange-500/20 border border-yellow-300/50 px-3.5 py-2.5 text-xs font-bold text-amber-100 flex items-center gap-2">
+          <span className="text-base shrink-0">🌅</span>
+          <span>2027 신년 첫 주 완주! 황금 스탬프 &amp; &apos;{NEWYEAR_2027_TITLE}&apos; 칭호가 자동 적용되었어요.</span>
+        </div>
+      )}
 
       {/* 포토카드 미리보기 */}
       <div className="rounded-3xl overflow-hidden border border-slate-800 bg-slate-900 shadow-2xl">

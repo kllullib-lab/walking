@@ -23,6 +23,7 @@ export interface Profile {
   equipped_frame?: string;
   equipped_trail?: string;
   equipped_hat?: string;
+  referral_source?: string | null;
   created_at: string;
 }
 

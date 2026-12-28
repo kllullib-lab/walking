@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Footprints } from 'lucide-react';
 import type { EquippedCosmetics, LeaderboardEntry } from '../types/database';
 import {
@@ -8,40 +8,18 @@ import {
   getRankBadgeText,
 } from '../utils/cosmetics';
 import { formatDistanceKm } from '../utils/koreanParticle';
-
-export const DEFAULT_WEEKLY_TRACK_GOAL_M = 20000; // 일산 호수공원 한 바퀴 (20km)
-
+import { getCurrentMonthlyTheme } from '../utils/monthlyTheme';
 import { selectTrackVisibleEntries } from '../utils/trackSelection';
-export { selectTrackVisibleEntries };
+import {
+  TRACK_SVG_PATH,
+  TRACK_VIEWBOX_HEIGHT,
+  TRACK_VIEWBOX_WIDTH,
+  computeTrackLayout,
+  getTrailSteps,
+} from '../utils/trackLayout';
 
-/**
- * 0 ~ goalDistanceM 구간을 가상 S자 호수공원 트랙의 (x%, y%) 좌표로 보간
- * 실제 지도/GPS 좌표 미사용 (Zero Location Leak 100%)
- */
-function getTrackPercentPoint(distanceM: number, goalDistanceM: number): { xPct: number; yPct: number } {
-  const t = Math.min(1, Math.max(0.03, distanceM / Math.max(1000, goalDistanceM)));
-  const waypoints: Array<[number, number]> = [
-    [14, 86],
-    [42, 82],
-    [76, 72],
-    [82, 54],
-    [52, 46],
-    [22, 38],
-    [26, 22],
-    [58, 17],
-    [84, 15],
-  ];
-  const segCount = waypoints.length - 1;
-  const scaled = t * segCount;
-  const idx = Math.min(segCount - 1, Math.floor(scaled));
-  const localT = scaled - idx;
-  const [x1, y1] = waypoints[idx];
-  const [x2, y2] = waypoints[idx + 1];
-  return {
-    xPct: x1 + (x2 - x1) * localT,
-    yPct: y1 + (y2 - y1) * localT,
-  };
-}
+export const DEFAULT_WEEKLY_TRACK_GOAL_M = 25000; // 전국 월간 테마 완주 기준 (25km)
+export { selectTrackVisibleEntries };
 
 interface TrackMapLeaderboardProps {
   ranked: LeaderboardEntry[];
@@ -60,7 +38,19 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
   myLifetimeDistanceM,
   onQuickSimulateWalk,
 }) => {
-  const { visibleEntries } = selectTrackVisibleEntries(ranked, myUserId);
+  const theme = useMemo(() => getCurrentMonthlyTheme(), []);
+  const [bronzeStage, silverStage, goldStage] = theme.stages;
+
+  const { visibleEntries } = useMemo(
+    () => selectTrackVisibleEntries(ranked, myUserId),
+    [ranked, myUserId]
+  );
+
+  const runnerLayouts = useMemo(
+    () => computeTrackLayout(visibleEntries, myUserId, goalDistanceM),
+    [visibleEntries, myUserId, goalDistanceM]
+  );
+
   const myEntry = ranked.find((r) => r.user_id === myUserId) || null;
   const aheadEntry =
     myEntry && myEntry.rank > 1 ? ranked.find((r) => r.rank === myEntry.rank - 1) || null : null;
@@ -78,10 +68,10 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
             🗺️ 가상 일러스트 트랙 · 실제 위치 미노출
           </span>
           <h2 className="text-sm font-black text-white mt-1.5">
-            이번 주 일산 호수공원 한 바퀴 ({(goalDistanceM / 1000).toFixed(0)}km)
+            {theme.emoji} {theme.month}월 전국 트랙 · {theme.shortTitle} ({(goalDistanceM / 1000).toFixed(0)}km)
           </h2>
           <p className="text-[11px] text-slate-400">
-            TOP 3 + 내 앞·뒤 라이벌 + 나만 깔끔하게 표시 ({visibleEntries.length}명 노출)
+            TOP 3 + 내 앞·뒤 라이벌 + 나 자동 간격 분산 ({visibleEntries.length}명 노출)
           </p>
         </div>
 
@@ -97,55 +87,101 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
         )}
       </div>
 
-      {/* S자 SVG 공원 트랙 영역 */}
-      <div className="relative h-64 w-full rounded-2xl bg-slate-950/70 border border-slate-800/80 overflow-hidden">
+      {/* 세로 확장형(400px) 3단 S자 SVG 트랙 영역 */}
+      <div className="relative h-[400px] w-full rounded-2xl bg-slate-950/75 border border-slate-800/90 overflow-hidden">
         <svg
-          viewBox="0 0 320 265"
+          viewBox={`0 0 ${TRACK_VIEWBOX_WIDTH} ${TRACK_VIEWBOX_HEIGHT}`}
+          preserveAspectRatio="none"
           className="absolute inset-0 w-full h-full"
           aria-hidden="true"
         >
-          {/* 호수 & 공원 장식 */}
-          <ellipse cx="168" cy="145" rx="68" ry="30" fill="#0c4a6e" fillOpacity="0.35" />
-          <circle cx="48" cy="182" r="14" fill="#065f46" fillOpacity="0.35" />
-          <circle cx="272" cy="196" r="16" fill="#065f46" fillOpacity="0.35" />
-          <circle cx="96" cy="54" r="12" fill="#065f46" fillOpacity="0.3" />
+          <defs>
+            <linearGradient id="walkkingTrackRoad" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="#1e293b" />
+              <stop offset="50%" stopColor="#1e3a5f" stopOpacity="0.85" />
+              <stop offset="100%" stopColor="#1e293b" />
+            </linearGradient>
+          </defs>
 
-          {/* 트랙 외곽 도로 */}
+          {/* 배경 테마 풍경 일러스트 장식 */}
+          <ellipse cx="185" cy="240" rx="84" ry="34" fill="#0c4a6e" fillOpacity="0.28" />
+          <ellipse cx="155" cy="112" rx="64" ry="24" fill="#064e3b" fillOpacity="0.25" />
+          <circle cx="48" cy="276" r="18" fill="#065f46" fillOpacity="0.28" />
+          <circle cx="316" cy="176" r="20" fill="#065f46" fillOpacity="0.26" />
+          <circle cx="96" cy="54" r="14" fill="#065f46" fillOpacity="0.24" />
+          <circle cx="292" cy="346" r="15" fill="#065f46" fillOpacity="0.22" />
+
+          {/* 트랙 외곽 그림자 테두리 */}
           <path
-            d="M 45 228 C 145 220, 265 196, 262 142 C 258 106, 80 120, 74 78 C 70 45, 195 44, 270 40"
+            d={TRACK_SVG_PATH}
             fill="none"
-            stroke="#1e293b"
-            strokeWidth="22"
+            stroke="#020617"
+            strokeOpacity="0.8"
+            strokeWidth="30"
+            strokeLinecap="round"
+          />
+          {/* 트랙 본 도로 */}
+          <path
+            d={TRACK_SVG_PATH}
+            fill="none"
+            stroke="url(#walkkingTrackRoad)"
+            strokeWidth="24"
             strokeLinecap="round"
           />
           {/* 트랙 중앙 점선 */}
           <path
-            d="M 45 228 C 145 220, 265 196, 262 142 C 258 106, 80 120, 74 78 C 70 45, 195 44, 270 40"
+            d={TRACK_SVG_PATH}
             fill="none"
             stroke="#34d399"
-            strokeOpacity="0.55"
+            strokeOpacity="0.6"
             strokeWidth="3"
-            strokeDasharray="7 7"
+            strokeDasharray="8 8"
             strokeLinecap="round"
           />
+
+          {/* 충돌 회피로 분산된 캐릭터의 트랙 기준점 미세 연결선 */}
+          {runnerLayouts.map((item) =>
+            item.dispersionPx > 14 ? (
+              <g key={`anchor-${item.entry.user_id}`}>
+                <line
+                  x1={item.baseX}
+                  y1={item.baseY}
+                  x2={item.x}
+                  y2={item.y}
+                  stroke={item.isMe ? '#fbbf24' : '#64748b'}
+                  strokeOpacity="0.45"
+                  strokeWidth="1.5"
+                  strokeDasharray="3 3"
+                />
+                <circle
+                  cx={item.baseX}
+                  cy={item.baseY}
+                  r="3.2"
+                  fill={item.isMe ? '#fbbf24' : '#34d399'}
+                  fillOpacity="0.85"
+                />
+              </g>
+            ) : null
+          )}
         </svg>
 
-        {/* 랜드마크 라벨 */}
-        <div className="absolute left-2.5 bottom-2 text-[10px] font-bold text-slate-400 bg-slate-950/80 px-2 py-0.5 rounded-full border border-slate-800">
+        {/* 이달의 전국 테마 랜드마크 라벨 (0km · 브론즈 5km · 실버 15km · 골드 25km) */}
+        <div className="absolute left-2.5 bottom-2 text-[10px] font-bold text-slate-300 bg-slate-950/85 px-2 py-0.5 rounded-full border border-slate-700/80 shadow-sm z-10">
           🏁 출발 · 0km
         </div>
-        <div className="absolute left-1/2 -translate-x-1/2 top-[44%] text-[10px] font-semibold text-emerald-300/80 bg-slate-950/75 px-2 py-0.5 rounded-full border border-emerald-500/20">
-          🌳 정발산 공원 (10km)
+        <div className="absolute right-2.5 bottom-[17%] text-[10px] font-semibold text-orange-200/95 bg-slate-950/80 px-2 py-0.5 rounded-full border border-orange-400/35 shadow-sm z-10">
+          {bronzeStage.badge} {bronzeStage.label} ({bronzeStage.targetM / 1000}km)
         </div>
-        <div className="absolute right-2.5 top-2 text-[10px] font-bold text-amber-300 bg-amber-500/15 px-2 py-0.5 rounded-full border border-amber-400/30">
-          ⛲ 노래하는 분수대 (20km)
+        <div className="absolute left-2.5 top-[41%] text-[10px] font-semibold text-slate-200 bg-slate-950/80 px-2 py-0.5 rounded-full border border-slate-400/35 shadow-sm z-10">
+          {silverStage.badge} {silverStage.label} ({silverStage.targetM / 1000}km)
+        </div>
+        <div className="absolute right-2.5 top-2 text-[10px] font-bold text-amber-200 bg-amber-500/20 px-2.5 py-0.5 rounded-full border border-amber-400/45 shadow-sm z-10">
+          {theme.emoji} {theme.shortTitle} · {goldStage.label} ({goldStage.targetM / 1000}km)
         </div>
 
-        {/* 트랙 위 아바타 말 (TOP 3 + 내 앞·뒤 + 나) */}
-        {visibleEntries.map((entry, idx) => {
-          const isMe = entry.user_id === myUserId;
-          const pt = getTrackPercentPoint(entry.total_distance_m, goalDistanceM);
-          const frameId = isMe ? myCosmetics.frame : entry.equipped_frame || 'auto';
+        {/* 발자국 3~4스텝 잔상 트레일 레이어 (아바타 아래, 도로 위) */}
+        {runnerLayouts.map((layout) => {
+          const { entry, isMe, progressT, x, y, baseX, baseY } = layout;
           const trailDistanceM = isMe
             ? myEffectiveLifetimeM
             : (entry.lifetime_distance_m ?? entry.total_distance_m);
@@ -153,45 +189,78 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
             isMe ? myCosmetics.trail : entry.equipped_trail,
             trailDistanceM
           );
+          if (!trailInfo.fx) return null;
+
+          const steps = getTrailSteps(progressT, {
+            stepCount: isMe ? 4 : 3,
+            offsetX: x - baseX,
+            offsetY: y - baseY,
+          });
+
+          return (
+            <React.Fragment key={`trail-${entry.user_id}`}>
+              {steps.map((step) => (
+                <span
+                  key={`trail-${entry.user_id}-${step.stepIndex}`}
+                  aria-hidden="true"
+                  title={trailInfo.label}
+                  style={{
+                    left: `${step.xPct}%`,
+                    top: `${step.yPct}%`,
+                    fontSize: `${step.sizePx}px`,
+                    opacity: isMe ? step.opacity : Number((step.opacity * 0.82).toFixed(2)),
+                    zIndex: isMe ? 31 - step.stepIndex : 16 - step.stepIndex,
+                    animationDelay: `${step.delayMs}ms`,
+                  }}
+                  className={`absolute pointer-events-none select-none leading-none animate-walkking-trail ${trailInfo.glowClass}`}
+                >
+                  {trailInfo.fx}
+                </span>
+              ))}
+            </React.Fragment>
+          );
+        })}
+
+        {/* 트랙 위 아바타 말 (TOP 3 + 내 앞·뒤 + 나 — 자동 충돌 회피 분산 배치) */}
+        {runnerLayouts.map(({ entry, isMe, xPct, yPct }) => {
+          const frameId = isMe ? myCosmetics.frame : entry.equipped_frame || 'auto';
           const hatBadge = getHatBadge(isMe ? myCosmetics.hat : entry.equipped_hat);
           const ringClass = getEffectiveFrameClass(entry.rank, frameId);
-          // 인접 거리 겹침 완화용 미세 수직 오프셋
-          const microOffsetY = isMe ? -4 : (idx % 2 === 0 ? -2 : 4);
 
           return (
             <div
               key={entry.user_id}
               style={{
-                left: `${pt.xPct}%`,
-                top: `${pt.yPct}%`,
-                transform: `translate(-50%, calc(-50% + ${microOffsetY}px))`,
-                zIndex: isMe ? 30 : 20 - entry.rank,
+                left: `${xPct}%`,
+                top: `${yPct}%`,
+                transform: 'translate(-50%, -50%)',
+                zIndex: isMe ? 40 : 25 - Math.min(entry.rank, 20),
               }}
               className="absolute flex flex-col items-center transition-all duration-700"
             >
               <div className={`relative flex items-center justify-center ${isMe ? 'animate-walkking-bob' : ''}`}>
-                {trailInfo.fx && (
+                {/* 내 캐릭터 강조 포커스 링 */}
+                {isMe && (
                   <span
-                    className={`absolute -left-3.5 bottom-0 text-xs pointer-events-none select-none ${trailInfo.glowClass}`}
-                    title={trailInfo.label}
-                  >
-                    {trailInfo.fx}
-                  </span>
+                    aria-hidden="true"
+                    className="absolute -inset-1.5 rounded-full border-2 border-amber-300/75 bg-amber-400/10 animate-pulse pointer-events-none"
+                  />
                 )}
+
                 {hatBadge && (
-                  <span className="absolute -top-2.5 right-0 text-xs pointer-events-none select-none z-10">
+                  <span className="absolute -top-3 right-0 text-sm pointer-events-none select-none z-10 drop-shadow">
                     {hatBadge}
                   </span>
                 )}
                 <div
-                  className={`rounded-full bg-slate-900 flex items-center justify-center ${ringClass} ${
-                    isMe ? 'w-12 h-12 text-2xl' : 'w-9 h-9 text-lg'
+                  className={`rounded-full bg-slate-900/95 flex items-center justify-center shadow-[0_4px_14px_rgba(0,0,0,0.75)] ${ringClass} ${
+                    isMe ? 'w-12 h-12 text-2xl' : 'w-10 h-10 text-xl'
                   }`}
                 >
                   {entry.partner_emoji}
                 </div>
                 <span
-                  className={`absolute -bottom-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-black flex items-center justify-center border border-slate-950 ${
+                  className={`absolute -bottom-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full text-[10px] font-black flex items-center justify-center border-2 border-slate-950 shadow ${
                     entry.rank === 1
                       ? 'bg-amber-400 text-slate-950'
                       : isMe
@@ -203,15 +272,25 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
                 </span>
               </div>
 
-              <span
-                className={`mt-1 px-1.5 py-0.5 rounded-full text-[10px] font-bold whitespace-nowrap border max-w-[76px] truncate ${
+              {/* 닉네임 + 거리 가독성 필 */}
+              <div
+                className={`mt-1.5 px-2 py-0.5 rounded-full text-[10px] leading-tight font-bold whitespace-nowrap border flex items-center gap-1 shadow-md ${
                   isMe
-                    ? 'bg-amber-400 text-slate-950 border-amber-300 shadow'
-                    : 'bg-slate-950/90 text-slate-200 border-slate-700'
+                    ? 'bg-amber-400 text-slate-950 border-amber-200'
+                    : 'bg-slate-950/95 text-slate-100 border-slate-600/90'
                 }`}
               >
-                {isMe ? `나 · ${entry.partner_name}` : entry.partner_name}
-              </span>
+                <span className="max-w-[60px] truncate">
+                  {isMe ? `나 · ${entry.partner_name}` : entry.partner_name}
+                </span>
+                <span
+                  className={`text-[9px] font-extrabold ${
+                    isMe ? 'text-slate-900/80' : 'text-emerald-300'
+                  }`}
+                >
+                  {formatDistanceKm(entry.total_distance_m)}km
+                </span>
+              </div>
             </div>
           );
         })}

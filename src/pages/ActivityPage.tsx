@@ -1,10 +1,11 @@
-import React from 'react';
-import { Plus, Settings, Trash2, Calendar, Award } from 'lucide-react';
+import React, { useState } from 'react';
+import { Plus, Settings, Trash2, Calendar, Award, MessageSquarePlus, ExternalLink } from 'lucide-react';
 import { WALKKING_LEVELS, getLevelByDistanceM } from '../utils/levelSystem';
 import { buildWeeklyStampBoard } from '../utils/stampSystem';
 import { formatDistanceKm, formatDuration } from '../utils/koreanParticle';
 import { computeMonthlyWalkDistanceM } from '../utils/monthlyTheme';
 import { MonthlyThemeBanner } from '../components/MonthlyThemeBanner';
+import { getFeedbackFormUrl } from '../utils/feedback';
 import type { Partner, Profile, WalkRecord } from '../types/database';
 
 interface ActivityPageProps {
@@ -29,6 +30,8 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
   const totalDurationSec = walks.reduce((acc, w) => acc + w.duration_sec, 0);
   const levelInfo = getLevelByDistanceM(totalDistanceM);
   const stampBoard = buildWeeklyStampBoard(walks);
+  const feedbackFormUrl = getFeedbackFormUrl();
+  const [feedbackNotice, setFeedbackNotice] = useState<string | null>(null);
 
   // 파트너별 개별 누적 거리 & 계급 계산 (주 파트너 + 동반 파트너 co_partner_ids 합산)
   const partnerStats = partners.map((p) => {
@@ -272,6 +275,53 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
               </div>
             );
           })
+        )}
+      </div>
+
+      {/* v1.3.2 1분 무료 Google Forms 베타 피드백 1버튼 카드 (확정안 4-A · PII 미전송) */}
+      <div className="pt-1">
+        {feedbackFormUrl ? (
+          <a
+            href={feedbackFormUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="rounded-2xl bg-slate-900 border border-slate-800 hover:border-amber-400/50 px-4 py-3 flex items-center justify-between gap-3 transition"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <MessageSquarePlus className="w-4 h-4 text-amber-400 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-xs font-black text-slate-100 truncate">
+                  1분 베타 피드백 남기기 · 버그/아이디어 제보
+                </div>
+                <div className="text-[10px] text-slate-400 truncate">
+                  개인정보·위치정보 전송 없음 · 새 창에서 Google Forms 열기
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-slate-400 shrink-0" />
+          </a>
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              setFeedbackNotice('1분 베타 피드백 설문 링크를 준비 중이에요! 연결 즉시 바로 참여할 수 있어요 🐾');
+              window.setTimeout(() => setFeedbackNotice(null), 2600);
+            }}
+            className="w-full rounded-2xl bg-slate-900/70 border border-slate-800/80 hover:border-slate-700 px-4 py-3 flex items-center justify-between gap-3 text-left transition"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <MessageSquarePlus className="w-4 h-4 text-amber-400/80 shrink-0" />
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-slate-200 truncate">
+                  1분 베타 피드백 남기기 · 버그/아이디어 제보
+                </div>
+                <div className="text-[10px] text-slate-500 truncate">
+                  {feedbackNotice ?? '설문 링크 연결 준비 중 (Vercel 환경변수 연동 시 즉시 활성화)'}
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4 text-slate-600 shrink-0" />
+          </button>
         )}
       </div>
     </div>

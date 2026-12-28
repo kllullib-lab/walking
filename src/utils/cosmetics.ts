@@ -6,7 +6,7 @@ export interface FrameItem {
   name: string;
   priceLabel: string;
   priceKrw: number;
-  unlockType: 'free' | 'rank_or_shop' | 'stamp_5' | 'shop_v13';
+  unlockType: 'free' | 'rank_or_shop' | 'stamp_5' | 'event_newyear_2027' | 'shop_v13';
   ringClass: string;
   icon: string;
 }
@@ -50,12 +50,21 @@ export const FRAME_ITEMS: FrameItem[] = [
   },
   {
     id: 'clover_mint',
-    name: '동네 클로버 화관',
+    name: '행운 클로버 화관',
     priceLabel: '주 5회 완주 도장 무료 보상',
     priceKrw: 0,
     unlockType: 'stamp_5',
     ringClass: 'ring-[3px] ring-emerald-400 shadow-[0_0_12px_rgba(52,211,153,0.7)]',
     icon: '🍀',
+  },
+  {
+    id: 'frame_newyear_2027',
+    name: '2027 새해 해돋이 황금 프레임',
+    priceLabel: '2027 신년 첫 주 1회 산책 0원 한정 보상',
+    priceKrw: 0,
+    unlockType: 'event_newyear_2027',
+    ringClass: 'ring-[3px] ring-yellow-300 shadow-[0_0_16px_rgba(253,224,71,0.9)]',
+    icon: '🌅',
   },
   {
     id: 'ribbon_plush',
@@ -78,7 +87,7 @@ export const TRAIL_ITEMS: TrailItem[] = [
     fx: '',
   },
   { id: 'sparkle', name: '반짝이 별가루', priceLabel: '1,500원 (v1.3 예정 · 무료 체험)', priceKrw: 1500, unlockType: 'shop_v13', fx: '✨' },
-  { id: 'blossom', name: '호수공원 벚꽃잎', priceLabel: '2,000원 (v1.3 예정 · 무료 체험)', priceKrw: 2000, unlockType: 'shop_v13', fx: '🌸' },
+  { id: 'blossom', name: '봄바람 벚꽃잎', priceLabel: '2,000원 (v1.3 예정 · 무료 체험)', priceKrw: 2000, unlockType: 'shop_v13', fx: '🌸' },
   { id: 'heart', name: '솜뭉치 핑크하트', priceLabel: '1,500원 (v1.3 예정 · 무료 체험)', priceKrw: 1500, unlockType: 'shop_v13', fx: '💖' },
 ];
 
