@@ -9,6 +9,13 @@ import {
   NEWYEAR_2027_TITLE,
   isNewYearChallengeActive,
 } from '../utils/newYearChallenge';
+import {
+  NEW_YEAR_RESOLUTIONS,
+  formatResolutionBadge,
+  loadSavedResolutionId,
+  saveResolutionId,
+  type NewYearResolutionId,
+} from '../utils/newYearResolution';
 import type { PendingWalkDraft, Profile } from '../types/database';
 
 type CardSkin = 'dark' | 'gold' | 'hologram';
@@ -37,6 +44,7 @@ export const ResultPage: React.FC<ResultPageProps> = ({
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [shareFeedback, setShareFeedback] = useState<string | null>(null);
+  const [resolutionId, setResolutionId] = useState<NewYearResolutionId | null>(() => loadSavedResolutionId());
 
   // 카메라 촬영 후 모바일 브라우저 리로드 복구 (v1.1.1)
   const activeDraft: PendingWalkDraft | null = React.useMemo(() => {
@@ -175,10 +183,12 @@ export const ResultPage: React.FC<ResultPageProps> = ({
       );
 
       // 6. v1.3 하단 전국 도전장 초대 배지 + 워터마크 (우측 도장과 비중첩)
-      const rankBadgeLabel =
-        myRank && myRank > 0 && myRank <= 50
-          ? `🏆 전국 ${myRank}위 · ${currentTheme.month}월 산책 챌린지 도전하기 🐾`
-          : `🏆 ${currentTheme.month}월 ${currentTheme.shortTitle} 챌린지 도전하기 🐾`;
+      const resolutionText = formatResolutionBadge(resolutionId);
+      const rankBadgeLabel = resolutionText
+        ? resolutionText
+        : myRank && myRank > 0 && myRank <= 50
+        ? `🏆 전국 ${myRank}위 · ${currentTheme.month}월 산책 챌린지 도전하기 🐾`
+        : `🏆 ${currentTheme.month}월 ${currentTheme.shortTitle} 챌린지 도전하기 🐾`;
       ctx.save();
       ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
@@ -242,7 +252,7 @@ export const ResultPage: React.FC<ResultPageProps> = ({
     } else {
       drawCard();
     }
-  }, [activeDraft, skin, photoUrl, profile, myRank]);
+  }, [activeDraft, skin, photoUrl, profile, myRank, resolutionId]);
 
   if (!activeDraft) {
     return (
@@ -395,6 +405,52 @@ export const ResultPage: React.FC<ResultPageProps> = ({
           사진 넣기
           <input type="file" accept="image/*" onChange={handlePhotoChange} className="hidden" />
         </label>
+      </div>
+
+      {/* v1.3.5 2027 새해 산책 다짐 4종 프리셋 (1탭 포토카드 반영 · DB 0 Bytes) */}
+      <div className="rounded-2xl bg-slate-900/80 border border-slate-800 p-3 space-y-2">
+        <div className="flex items-center justify-between">
+          <span className="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5" />
+            2027 새해 산책 다짐 (포토카드 문구)
+          </span>
+          {resolutionId && (
+            <button
+              type="button"
+              onClick={() => {
+                setResolutionId(null);
+                saveResolutionId(null);
+              }}
+              className="text-[11px] text-slate-400 hover:text-slate-200 underline"
+            >
+              기본 문구로
+            </button>
+          )}
+        </div>
+        <div className="grid grid-cols-2 gap-1.5">
+          {NEW_YEAR_RESOLUTIONS.map((preset) => {
+            const active = resolutionId === preset.id;
+            return (
+              <button
+                key={preset.id}
+                type="button"
+                aria-pressed={active}
+                onClick={() => {
+                  const next = active ? null : preset.id;
+                  setResolutionId(next);
+                  saveResolutionId(next);
+                }}
+                className={`px-2.5 py-2 rounded-xl text-xs font-bold border text-left transition-colors ${
+                  active
+                    ? 'bg-amber-400/20 text-amber-200 border-amber-400'
+                    : 'bg-slate-950/70 text-slate-300 border-slate-800 hover:border-slate-700'
+                }`}
+              >
+                {preset.emoji} {preset.label}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {/* 공유 / 다운로드 */}

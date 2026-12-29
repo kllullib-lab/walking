@@ -33,6 +33,7 @@ const trackLayoutMod = await loadTsModule('src/utils/trackLayout.ts');
 const newYearMod = await loadTsModule('src/utils/newYearChallenge.ts');
 const feedbackMod = await loadTsModule('src/utils/feedback.ts');
 const referralMod = await loadTsModule('src/utils/referral.ts');
+const resolutionMod = await loadTsModule('src/utils/newYearResolution.ts');
 
 test('1. levelSystem: 6단계 계급 경계값 (0, 10, 30, 80, 200, 500km)', () => {
   assert.equal(levelMod.WALKKING_LEVELS.length, 6);
@@ -438,4 +439,46 @@ test('16. referralAttribution: resolveInitialReferralSource 최초 1회 불변·
   assert.equal(referralMod.resolveInitialReferralSource(null, 'bad ref with space'), null);
   assert.equal(referralMod.resolveInitialReferralSource(null, 'x'.repeat(33)), null);
   assert.equal(referralMod.resolveInitialReferralSource(null, ''), null);
+});
+
+test('17. newYearResolution: 2027 새해 산책 다짐 4종 프리셋 무결성 및 비정상 ID 안전 차단', () => {
+  assert.equal(resolutionMod.NEW_YEAR_RESOLUTIONS.length, 4);
+  const ids = resolutionMod.NEW_YEAR_RESOLUTIONS.map((r) => r.id);
+  assert.deepEqual(ids, ['km100', 'daily15', 'lake5', 'healthy']);
+  assert.equal(resolutionMod.formatResolutionBadge('km100'), '🔥 2027 다짐 · 올해는 100km 도전!');
+  assert.equal(resolutionMod.formatResolutionBadge('lake5'), '🌊 2027 다짐 · 호수공원 5바퀴 완주!');
+  // XSS / 미등록 ID / 빈 값 안전 차단
+  assert.equal(resolutionMod.getResolutionById('<script>alert(1)</script>'), null);
+  assert.equal(resolutionMod.formatResolutionBadge('unknown_id'), null);
+  assert.equal(resolutionMod.formatResolutionBadge(null), null);
+  assert.equal(resolutionMod.formatResolutionBadge(''), null);
+});
+
+test('18. newYearCountdown: KST 자정 D-Day 카운트다운 (12/29 -> 12/31 23:59 -> 1/1 00:00 전환)', () => {
+  // 2026-12-29 15:00 KST -> 2일 9시간 00분 남음
+  const cD2 = newYearMod.getNewYearCountdown(new Date('2026-12-29T15:00:00+09:00'));
+  assert.equal(cD2.isStarted, false);
+  assert.equal(cD2.days, 2);
+  assert.equal(cD2.hours, 9);
+  assert.equal(cD2.minutes, 0);
+  assert.equal(cD2.badgeText, 'D-2 · 09시간 00분 남음');
+
+  // 2026-12-31 23:59 KST -> 오늘 자정 오픈 · 00시간 01분 남음
+  const cLastMin = newYearMod.getNewYearCountdown(new Date('2026-12-31T23:59:00+09:00'));
+  assert.equal(cLastMin.isStarted, false);
+  assert.equal(cLastMin.days, 0);
+  assert.equal(cLastMin.hours, 0);
+  assert.equal(cLastMin.minutes, 1);
+  assert.equal(cLastMin.badgeText, '오늘 자정 오픈 · 00시간 01분 남음');
+
+  // 2027-01-01 00:00 KST -> 자동 오픈 전환
+  const cOpen = newYearMod.getNewYearCountdown(new Date('2027-01-01T00:00:00+09:00'));
+  assert.equal(cOpen.isStarted, true);
+  assert.equal(cOpen.totalRemainingMs, 0);
+  assert.equal(cOpen.badgeText, '🎉 2027 신년 오픈!');
+
+  // Invalid Date 안전 폴백
+  const cInvalid = newYearMod.getNewYearCountdown(new Date('invalid-date'));
+  assert.equal(cInvalid.isStarted, false);
+  assert.equal(cInvalid.totalRemainingMs, 0);
 });

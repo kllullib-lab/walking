@@ -106,3 +106,48 @@ export function getNewYearChallengeState(
     periodLabel: '2027.01.01 ~ 01.07',
   };
 }
+
+export interface NewYearCountdown {
+  isStarted: boolean;
+  totalRemainingMs: number;
+  days: number;
+  hours: number;
+  minutes: number;
+  badgeText: string;
+}
+
+const HOUR_MS = 60 * 60 * 1000;
+const MINUTE_MS = 60 * 1000;
+
+/** 2027-01-01 00:00:00 KST 기준 남은 일·시·분 카운트다운 계산 (v1.3.5 · WK-74B) */
+export function getNewYearCountdown(now: Date = new Date()): NewYearCountdown {
+  const ms = now.getTime();
+  if (Number.isNaN(ms) || ms >= NEWYEAR_2027_START_UTC_MS) {
+    return {
+      isStarted: !Number.isNaN(ms) && ms >= NEWYEAR_2027_START_UTC_MS,
+      totalRemainingMs: 0,
+      days: 0,
+      hours: 0,
+      minutes: 0,
+      badgeText: '🎉 2027 신년 오픈!',
+    };
+  }
+  const diff = NEWYEAR_2027_START_UTC_MS - ms;
+  const days = Math.floor(diff / DAY_MS);
+  const hours = Math.floor((diff % DAY_MS) / HOUR_MS);
+  const minutes = Math.floor((diff % HOUR_MS) / MINUTE_MS);
+  const hh = String(hours).padStart(2, '0');
+  const mm = String(minutes).padStart(2, '0');
+  const badgeText =
+    days >= 1
+      ? `D-${days} · ${hh}시간 ${mm}분 남음`
+      : `오늘 자정 오픈 · ${hh}시간 ${mm}분 남음`;
+  return {
+    isStarted: false,
+    totalRemainingMs: diff,
+    days,
+    hours,
+    minutes,
+    badgeText,
+  };
+}

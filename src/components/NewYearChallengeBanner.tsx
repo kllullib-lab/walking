@@ -1,9 +1,10 @@
-import React from 'react';
-import { Sparkles, Check } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Sparkles, Check, Clock } from 'lucide-react';
 import type { EquippedCosmetics, WalkRecord } from '../types/database';
 import {
   NEWYEAR_2027_FRAME_ID,
   getNewYearChallengeState,
+  getNewYearCountdown,
 } from '../utils/newYearChallenge';
 
 interface NewYearChallengeBannerProps {
@@ -19,7 +20,16 @@ export const NewYearChallengeBanner: React.FC<NewYearChallengeBannerProps> = ({
   onEquipNewYearFrame,
   now,
 }) => {
-  const state = getNewYearChallengeState(walks, now);
+  const [liveNow, setLiveNow] = useState<Date>(() => now ?? new Date());
+  const effectiveNow = now ?? liveNow;
+  const state = getNewYearChallengeState(walks, effectiveNow);
+  const countdown = getNewYearCountdown(effectiveNow);
+
+  useEffect(() => {
+    if (now || state.phase !== 'teaser') return;
+    const timer = window.setInterval(() => setLiveNow(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, [now, state.phase]);
 
   if (state.phase === 'before' || state.phase === 'ended') {
     return null;
@@ -33,8 +43,12 @@ export const NewYearChallengeBanner: React.FC<NewYearChallengeBannerProps> = ({
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-black text-amber-200">
-              <Sparkles className="w-3 h-3 text-yellow-300" />
-              D-{state.daysUntilStart} 예고
+              <Clock className="w-3 h-3 text-yellow-300" />
+              {countdown.badgeText}
+            </span>
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-300">
+              <Sparkles className="w-2.5 h-2.5" />
+              오픈 예고
             </span>
             <span className="text-[10px] font-bold text-amber-200/80">{state.periodLabel}</span>
           </div>
