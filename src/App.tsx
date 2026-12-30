@@ -10,6 +10,7 @@ import { ActivityPage } from './pages/ActivityPage';
 import { ShopPage } from './pages/ShopPage';
 import { AdminPage } from './pages/AdminPage';
 import { LoginPage } from './pages/LoginPage';
+import { AuthCallbackPage } from './pages/AuthCallbackPage';
 import { PartnerModal } from './components/PartnerModal';
 import { SettingsModal } from './components/SettingsModal';
 import { InstallPwaBanner } from './components/InstallPwaBanner';
@@ -308,8 +309,9 @@ export const App: React.FC = () => {
     }
 
     let mounted = true;
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
+    supabase.auth.getSession().then(async ({ data: { session }, error }) => {
       if (!mounted) return;
+      if (error) setEntryToast(`로그인 확인 오류: ${error.message}`);
       if (session?.user) {
         await hydrateSupabaseUser(session.user);
         if (mounted) setSignedIn(true);
@@ -720,7 +722,7 @@ export const App: React.FC = () => {
     );
   };
 
-  if (authLoading) {
+  if (authLoading && window.location.pathname !== '/auth/callback') {
     return (
       <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
         <div className="text-4xl animate-bounce">🐾</div>
@@ -784,6 +786,7 @@ export const App: React.FC = () => {
           )}
 
           <Routes>
+            <Route path="/auth/callback" element={<AuthCallbackPage />} />
             <Route
               path="/"
               element={

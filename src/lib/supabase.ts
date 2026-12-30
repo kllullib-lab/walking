@@ -16,5 +16,8 @@ export const supabase: SupabaseClient | null = isDemoMode
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
+        flowType: 'pkce',
       },
     });
+
+export const getAuthCallbackUrl = (): string => `${window.location.origin}/auth/callback`;

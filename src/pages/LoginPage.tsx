@@ -1,21 +1,28 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { ShieldCheck } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getAuthCallbackUrl, supabase } from '../lib/supabase';
 
 interface LoginPageProps {
   onEnterDemo: () => void;
 }
 
 export const LoginPage: React.FC<LoginPageProps> = ({ onEnterDemo }) => {
+  const [authError, setAuthError] = useState<string | null>(null);
   const handleKakaoLogin = async () => {
     if (!supabase) {
       onEnterDemo();
       return;
     }
-    await supabase.auth.signInWithOAuth({
-      provider: 'kakao',
-      options: { redirectTo: window.location.origin },
-    });
+    setAuthError(null);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'kakao',
+        options: { redirectTo: getAuthCallbackUrl() },
+      });
+      if (error) setAuthError(error.message);
+    } catch (e) {
+      setAuthError(e instanceof Error ? e.message : String(e));
+    }
   };
 
   return (
@@ -32,6 +39,9 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onEnterDemo }) => {
       </div>
 
       <div className="w-full max-w-xs mt-8 space-y-3">
+        {authError && (
+          <div className="rounded-2xl bg-red-500/10 border border-red-500/30 px-4 py-3 text-xs text-red-300 break-words">{authError}</div>
+        )}
         <button
           type="button"
           onClick={() => void handleKakaoLogin()}

@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { ShieldCheck, X } from 'lucide-react';
-import { supabase } from '../lib/supabase';
+import { getAuthCallbackUrl, supabase } from '../lib/supabase';
 
 interface GuestLoginModalProps {
   open: boolean;
@@ -16,6 +16,7 @@ export const GuestLoginModal: React.FC<GuestLoginModalProps> = ({
   onEnterDemoFallback,
 }) => {
   const [submitting, setSubmitting] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   if (!open) return null;
 
@@ -26,11 +27,15 @@ export const GuestLoginModal: React.FC<GuestLoginModalProps> = ({
       return;
     }
     setSubmitting(true);
+    setAuthError(null);
     try {
-      await supabase.auth.signInWithOAuth({
+      const { error } = await supabase.auth.signInWithOAuth({
         provider: 'kakao',
-        options: { redirectTo: window.location.origin },
+        options: { redirectTo: getAuthCallbackUrl() },
       });
+      if (error) setAuthError(error.message);
+    } catch (e) {
+      setAuthError(e instanceof Error ? e.message : String(e));
     } finally {
       setSubmitting(false);
     }
@@ -77,6 +82,9 @@ export const GuestLoginModal: React.FC<GuestLoginModalProps> = ({
         </div>
 
         <div className="mt-5 space-y-2.5">
+          {authError && (
+            <div className="rounded-2xl bg-red-500/10 border border-red-500/30 px-3.5 py-2.5 text-[11px] text-red-300 break-words">{authError}</div>
+          )}
           <button
             type="button"
             disabled={submitting}
