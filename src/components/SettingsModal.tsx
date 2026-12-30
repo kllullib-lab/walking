@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
 import { X, ShieldCheck, AlertOctagon, LogOut, Link2 } from 'lucide-react';
 import type { Profile } from '../types/database';
+import type { UiThemeMode } from '../utils/uiTheme';
 
 interface SettingsModalProps {
   open: boolean;
   profile: Profile;
   isAnonymous?: boolean;
+  uiTheme?: UiThemeMode;
+  onChangeUiTheme?: (mode: UiThemeMode) => void;
   onLinkKakao?: () => Promise<void>;
   onClose: () => void;
   onUpdateProfile: (input: { nickname: string; region_code: string }) => Promise<void>;
@@ -17,6 +20,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
   profile,
   isAnonymous = false,
+  uiTheme = 'simple',
+  onChangeUiTheme,
   onLinkKakao,
   onClose,
   onUpdateProfile,
@@ -100,6 +105,38 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <Link2 className="w-4 h-4" />
               {linking ? '카카오 연결 중...' : '카카오 계정 연결해서 기록 영구 보관'}
             </button>
+          </div>
+        )}
+
+
+        {/* v1.3.8 화면 모드 선택 (밝고 심플한 모드 기본) */}
+        {onChangeUiTheme && (
+          <div className="space-y-2">
+            <label className="text-xs text-slate-400 block">화면 모드</label>
+            <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-950 border border-slate-800">
+              <button
+                type="button"
+                onClick={() => onChangeUiTheme('simple')}
+                className={`py-2.5 rounded-xl text-xs font-black transition ${
+                  uiTheme === 'simple'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'text-slate-400'
+                }`}
+              >
+                ☀️ 밝고 심플 (기본)
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeUiTheme('dark')}
+                className={`py-2.5 rounded-xl text-xs font-black transition ${
+                  uiTheme === 'dark'
+                    ? 'bg-amber-400 text-slate-950'
+                    : 'text-slate-400'
+                }`}
+              >
+                🌙 다크 트랙 모드
+              </button>
+            </div>
           </div>
         )}
 

@@ -10,6 +10,114 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* =====================================================================
+   v1.3.8 밝고 심플한 모드 (기본값: data-ui-theme="simple")
+   야외 주간 가독성 강화 + 고대비 화이트 카드 + 부드러운 경계선
+   ===================================================================== */
+html[data-ui-theme='simple'],
+html[data-ui-theme='simple'] body {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+html[data-ui-theme='simple'] .bg-slate-950,
+html[data-ui-theme='simple'] .bg-slate-950\/95,
+html[data-ui-theme='simple'] .bg-slate-950\/90,
+html[data-ui-theme='simple'] .bg-slate-950\/80 {
+  background-color: #f8fafc !important;
+}
+
+html[data-ui-theme='simple'] .bg-slate-900,
+html[data-ui-theme='simple'] .bg-slate-900\/95,
+html[data-ui-theme='simple'] .bg-slate-900\/90,
+html[data-ui-theme='simple'] .bg-slate-900\/80 {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+}
+
+html[data-ui-theme='simple'] .bg-slate-800,
+html[data-ui-theme='simple'] .bg-slate-800\/80,
+html[data-ui-theme='simple'] .bg-slate-800\/70 {
+  background-color: #f1f5f9 !important;
+}
+
+html[data-ui-theme='simple'] .border-slate-800,
+html[data-ui-theme='simple'] .border-slate-800\/80,
+html[data-ui-theme='simple'] .border-slate-700,
+html[data-ui-theme='simple'] .border-slate-700\/80 {
+  border-color: #e2e8f0 !important;
+}
+
+html[data-ui-theme='simple'] .text-white {
+  color: #0f172a !important;
+}
+
+html[data-ui-theme='simple'] .text-slate-100,
+html[data-ui-theme='simple'] .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html[data-ui-theme='simple'] .text-slate-300 {
+  color: #334155 !important;
+}
+
+html[data-ui-theme='simple'] .text-slate-400,
+html[data-ui-theme='simple'] .text-slate-500 {
+  color: #64748b !important;
+}
+
+html[data-ui-theme='simple'] .text-amber-300,
+html[data-ui-theme='simple'] .text-amber-400 {
+  color: #b45309 !important;
+}
+
+html[data-ui-theme='simple'] .text-emerald-200,
+html[data-ui-theme='simple'] .text-emerald-300,
+html[data-ui-theme='simple'] .text-emerald-400 {
+  color: #047857 !important;
+}
+
+html[data-ui-theme='simple'] .text-rose-200,
+html[data-ui-theme='simple'] .text-rose-300,
+html[data-ui-theme='simple'] .text-rose-400 {
+  color: #be123c !important;
+}
+
+html[data-ui-theme='simple'] .bg-emerald-500\/10 {
+  background-color: #ecfdf5 !important;
+}
+
+html[data-ui-theme='simple'] .bg-amber-400\/15,
+html[data-ui-theme='simple'] .bg-amber-500\/10 {
+  background-color: #fffbeb !important;
+}
+
+html[data-ui-theme='simple'] .bg-rose-500\/15 {
+  background-color: #fff1f2 !important;
+}
+
+/* 밝은 모드에서도 노란/강조 버튼 안의 텍스트는 선명하게 유지 */
+html[data-ui-theme='simple'] .bg-amber-400,
+html[data-ui-theme='simple'] .bg-\[\#FEE500\] {
+  color: #191919 !important;
+}
+
+html[data-ui-theme='simple'] nav[aria-label='하단 주 메뉴'] {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-top-color: #e2e8f0 !important;
+}
+
+/* 모달 백드롭은 어둡게 유지 */
+html[data-ui-theme='simple'] .bg-black\/70,
+html[data-ui-theme='simple'] .bg-black\/75 {
+  background-color: rgba(15, 23, 42, 0.45) !important;
+}
+
+/* 심플 모드: 랭킹 화면의 부가 배너(온보딩·월간·명예의전당) 숨겨 핵심 정보만 노출 */
+html[data-ui-theme='simple'] .simple-mode-hide {
+  display: none !important;
+}
+
 @keyframes walkking-bob {
   0%,
   100% {

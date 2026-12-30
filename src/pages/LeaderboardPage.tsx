@@ -125,7 +125,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
       </div>
 
       {/* v1.3.3 첫 방문 10초 온보딩 3스텝 카드 */}
-      <QuickOnboardingCard />
+      <div className="simple-mode-hide"><QuickOnboardingCard /></div>
 
       {/* 강아지 / 솜뭉치 리그 탭 */}
       <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800">
@@ -165,10 +165,10 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
       />
 
       {/* v1.3 월간 랜드마크 테마 3단계 챌린지 배너 */}
-      <MonthlyThemeBanner monthlyDistanceM={myMonthlyDistanceM ?? 0} />
+      <div className="simple-mode-hide"><MonthlyThemeBanner monthlyDistanceM={myMonthlyDistanceM ?? 0} /></div>
 
       {/* 지난 주 명예의 전당 배너 */}
-      <HallOfFameBanner winner={hallOfFame} />
+      <div className="simple-mode-hide"><HallOfFameBanner winner={hallOfFame} /></div>
 
       {/* v1.2 일러스트 트랙 맵 랭킹 (TOP 3 + 내 앞 1명 + 나 + 내 뒤 1명) */}
       {ranked.length > 0 && (

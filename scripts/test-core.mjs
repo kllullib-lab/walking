@@ -35,6 +35,7 @@ const feedbackMod = await loadTsModule('src/utils/feedback.ts');
 const referralMod = await loadTsModule('src/utils/referral.ts');
 const resolutionMod = await loadTsModule('src/utils/newYearResolution.ts');
 const authCallbackMod = await loadTsModule('src/utils/authCallback.ts');
+const uiThemeMod = await loadTsModule('src/utils/uiTheme.ts');
 
 test('1. levelSystem: 6단계 계급 경계값 (0, 10, 30, 80, 200, 500km)', () => {
   assert.equal(levelMod.WALKKING_LEVELS.length, 6);
@@ -524,4 +525,13 @@ test('20. authCallback: 정상 PKCE ?code= 추출 및 빈 URL 안전 처리', ()
   const empty = authCallbackMod.parseOAuthCallbackParams('', '');
   assert.equal(empty.code, null);
   assert.equal(empty.errorMessage, null);
+});
+
+test('21. uiTheme: 기본값 밝고 심플한 모드(simple) 보장 및 dark 토글 무결성', () => {
+  assert.equal(uiThemeMod.DEFAULT_UI_THEME, 'simple');
+  assert.equal(uiThemeMod.sanitizeUiTheme(null), 'simple');
+  assert.equal(uiThemeMod.sanitizeUiTheme('invalid'), 'simple');
+  assert.equal(uiThemeMod.sanitizeUiTheme('dark'), 'dark');
+  assert.equal(uiThemeMod.getNextUiTheme('simple'), 'dark');
+  assert.equal(uiThemeMod.getNextUiTheme('dark'), 'simple');
 });

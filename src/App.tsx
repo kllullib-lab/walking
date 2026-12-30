@@ -18,6 +18,13 @@ import { InAppBrowserBanner } from './components/InAppBrowserBanner';
 import { GuestLoginModal } from './components/GuestLoginModal';
 import { DISTRICT_ALL_CODE, ILSANDONG_REGIONS } from './constants/regions';
 import { getAuthCallbackUrl, isDemoMode, supabase } from './lib/supabase';
+import {
+  applyUiThemeToDocument,
+  getNextUiTheme,
+  getStoredUiTheme,
+  saveUiTheme,
+  type UiThemeMode,
+} from './utils/uiTheme';
 import { INITIAL_DEMO_DATA } from './lib/mockMode';
 import { loadEquippedCosmetics, saveEquippedCosmetics } from './utils/cosmetics';
 import { computeMonthlyWalkDistanceM } from './utils/monthlyTheme';
@@ -62,6 +69,7 @@ export const App: React.FC = () => {
   const [authLoading, setAuthLoading] = useState<boolean>(!isDemoMode && Boolean(supabase));
   const [signedIn, setSignedIn] = useState<boolean>(isDemoMode);
   const [isAnonymousUser, setIsAnonymousUser] = useState<boolean>(false);
+  const [uiTheme, setUiTheme] = useState<UiThemeMode>(() => getStoredUiTheme());
   const [profile, setProfile] = useState<Profile>(isDemoMode ? INITIAL_DEMO_DATA.profile : GUEST_PROFILE);
   const [partners, setPartners] = useState<Partner[]>(isDemoMode ? INITIAL_DEMO_DATA.partners : []);
   const [selectedPartnerId, setSelectedPartnerId] = useState<string>(
@@ -86,6 +94,11 @@ export const App: React.FC = () => {
   const [settingsModalOpen, setSettingsModalOpen] = useState(false);
   const [guestLoginPrompt, setGuestLoginPrompt] = useState<string | null>(null);
   const [entryToast, setEntryToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    applyUiThemeToDocument(uiTheme);
+    saveUiTheme(uiTheme);
+  }, [uiTheme]);
 
   useEffect(() => {
     const parsed = captureEntrySession(window.location.search);
@@ -762,6 +775,17 @@ export const App: React.FC = () => {
       <BrowserRouter>
         <div className="min-h-screen bg-slate-950 overflow-x-hidden text-white">
           <InAppBrowserBanner />
+          <div className="fixed top-2 right-2 z-50">
+            <button
+              type="button"
+              onClick={() => setUiTheme((prev) => getNextUiTheme(prev))}
+              aria-label="화면 모드 전환"
+              className="px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-bold text-slate-200 shadow-sm backdrop-blur"
+            >
+              {uiTheme === 'simple' ? '🌙 다크' : '☀️ 심플'}
+            </button>
+          </div>
+
           {isDemoMode && (
             <div className="bg-indigo-600/90 text-white text-[11px] font-bold text-center py-1.5 px-3">
               🧪 v1.2.4 로컬 체험 모드 (게스트 트랙 · 다견 복수체크 · 도장판 · 레벨 발자국 즉시 검수)
@@ -1034,6 +1058,8 @@ export const App: React.FC = () => {
             open={settingsModalOpen}
             profile={profile}
             isAnonymous={isAnonymousUser}
+            uiTheme={uiTheme}
+            onChangeUiTheme={setUiTheme}
             onLinkKakao={handleLinkKakao}
             onClose={() => setSettingsModalOpen(false)}
             onUpdateProfile={handleUpdateProfile}
