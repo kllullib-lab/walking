@@ -775,7 +775,7 @@ export const App: React.FC = () => {
       <BrowserRouter>
         <div className="min-h-screen bg-slate-950 overflow-x-hidden text-white">
           <InAppBrowserBanner />
-          <div className="fixed top-2 right-2 z-50">
+          <div className="fixed bottom-24 right-3 z-50">
             <button
               type="button"
               onClick={() => setUiTheme((prev) => getNextUiTheme(prev))}
