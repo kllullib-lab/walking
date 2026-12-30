@@ -34,6 +34,7 @@ const newYearMod = await loadTsModule('src/utils/newYearChallenge.ts');
 const feedbackMod = await loadTsModule('src/utils/feedback.ts');
 const referralMod = await loadTsModule('src/utils/referral.ts');
 const resolutionMod = await loadTsModule('src/utils/newYearResolution.ts');
+const authCallbackMod = await loadTsModule('src/utils/authCallback.ts');
 
 test('1. levelSystem: 6단계 계급 경계값 (0, 10, 30, 80, 200, 500km)', () => {
   assert.equal(levelMod.WALKKING_LEVELS.length, 6);
@@ -481,4 +482,46 @@ test('18. newYearCountdown: KST 자정 D-Day 카운트다운 (12/29 -> 12/31 23:
   const cInvalid = newYearMod.getNewYearCountdown(new Date('invalid-date'));
   assert.equal(cInvalid.isStarted, false);
   assert.equal(cInvalid.totalRemainingMs, 0);
+});
+
+test('19. authCallback: 전용 /auth/callback URL 생성 및 query/hash 오류 파라미터 파싱', () => {
+  assert.equal(
+    authCallbackMod.buildAuthCallbackUrl('https://walking-taupe.vercel.app'),
+    'https://walking-taupe.vercel.app/auth/callback'
+  );
+  assert.equal(
+    authCallbackMod.buildAuthCallbackUrl('https://walking-taupe.vercel.app///'),
+    'https://walking-taupe.vercel.app/auth/callback'
+  );
+
+  // Query string 에러 + 이메일 힌트 매핑
+  const qErr = authCallbackMod.parseOAuthCallbackParams(
+    '?error=server_error&error_code=unexpected_failure&error_description=Error+getting+user+email+from+external+provider',
+    ''
+  );
+  assert.equal(qErr.error, 'server_error');
+  assert.equal(qErr.errorCode, 'unexpected_failure');
+  assert.ok(qErr.errorMessage.includes('unexpected_failure'));
+  assert.ok(qErr.errorMessage.includes('Error getting user email'));
+  assert.ok(qErr.hint && qErr.hint.includes('이메일'));
+
+  // Hash 에러 + access_denied 힌트 매핑
+  const hErr = authCallbackMod.parseOAuthCallbackParams(
+    '',
+    '#error=access_denied&error_description=User+cancelled+login'
+  );
+  assert.equal(hErr.error, 'access_denied');
+  assert.ok(hErr.errorMessage.includes('access_denied'));
+  assert.ok(hErr.hint && hErr.hint.includes('취소'));
+});
+
+test('20. authCallback: 정상 PKCE ?code= 추출 및 빈 URL 안전 처리', () => {
+  const ok = authCallbackMod.parseOAuthCallbackParams('?code=pkce_code_12345', '');
+  assert.equal(ok.code, 'pkce_code_12345');
+  assert.equal(ok.errorMessage, null);
+  assert.equal(ok.hint, null);
+
+  const empty = authCallbackMod.parseOAuthCallbackParams('', '');
+  assert.equal(empty.code, null);
+  assert.equal(empty.errorMessage, null);
 });

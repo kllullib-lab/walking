@@ -17,7 +17,7 @@ import { InstallPwaBanner } from './components/InstallPwaBanner';
 import { InAppBrowserBanner } from './components/InAppBrowserBanner';
 import { GuestLoginModal } from './components/GuestLoginModal';
 import { DISTRICT_ALL_CODE, ILSANDONG_REGIONS } from './constants/regions';
-import { isDemoMode, supabase } from './lib/supabase';
+import { getAuthCallbackUrl, isDemoMode, supabase } from './lib/supabase';
 import { INITIAL_DEMO_DATA } from './lib/mockMode';
 import { loadEquippedCosmetics, saveEquippedCosmetics } from './utils/cosmetics';
 import { computeMonthlyWalkDistanceM } from './utils/monthlyTheme';
@@ -61,6 +61,7 @@ const FALLBACK_PARTNER: Partner = {
 export const App: React.FC = () => {
   const [authLoading, setAuthLoading] = useState<boolean>(!isDemoMode && Boolean(supabase));
   const [signedIn, setSignedIn] = useState<boolean>(isDemoMode);
+  const [isAnonymousUser, setIsAnonymousUser] = useState<boolean>(false);
   const [profile, setProfile] = useState<Profile>(isDemoMode ? INITIAL_DEMO_DATA.profile : GUEST_PROFILE);
   const [partners, setPartners] = useState<Partner[]>(isDemoMode ? INITIAL_DEMO_DATA.partners : []);
   const [selectedPartnerId, setSelectedPartnerId] = useState<string>(
@@ -311,11 +312,17 @@ export const App: React.FC = () => {
     let mounted = true;
     supabase.auth.getSession().then(async ({ data: { session }, error }) => {
       if (!mounted) return;
-      if (error) setEntryToast(`로그인 확인 오류: ${error.message}`);
+      if (error) {
+        setEntryToast(`로그인 세션 확인 오류: ${error.message}`);
+      }
       if (session?.user) {
         await hydrateSupabaseUser(session.user);
-        if (mounted) setSignedIn(true);
+        if (mounted) {
+          setIsAnonymousUser(Boolean(session.user.is_anonymous));
+          setSignedIn(true);
+        }
       } else {
+        setIsAnonymousUser(false);
         setSignedIn(false);
         setProfile(GUEST_PROFILE);
         await hydratePublicGuestData();
@@ -329,9 +336,13 @@ export const App: React.FC = () => {
       if (!mounted) return;
       if (session?.user) {
         void hydrateSupabaseUser(session.user).then(() => {
-          if (mounted) setSignedIn(true);
+          if (mounted) {
+            setIsAnonymousUser(Boolean(session.user.is_anonymous));
+            setSignedIn(true);
+          }
         });
       } else {
+        setIsAnonymousUser(false);
         setSignedIn(false);
       }
     });
@@ -722,7 +733,20 @@ export const App: React.FC = () => {
     );
   };
 
-  if (authLoading && window.location.pathname !== '/auth/callback') {
+  const handleLinkKakao = async () => {
+    if (!supabase || isDemoMode) return;
+    const { error } = await supabase.auth.linkIdentity({
+      provider: 'kakao',
+      options: { redirectTo: getAuthCallbackUrl() },
+    });
+    if (error) {
+      setEntryToast(`카카오 백업 연결 실패: ${error.message}`);
+    }
+  };
+
+  const isAuthCallbackRoute = typeof window !== 'undefined' && window.location.pathname === '/auth/callback';
+
+  if (authLoading && !isAuthCallbackRoute) {
     return (
       <div className="min-h-screen bg-slate-950 text-white flex flex-col items-center justify-center gap-3">
         <div className="text-4xl animate-bounce">🐾</div>
@@ -746,7 +770,7 @@ export const App: React.FC = () => {
 
           {isGuest && (
             <div className="bg-[#FEE500] text-[#191919] text-xs font-black py-2 px-4 flex items-center justify-between gap-2">
-              <span className="truncate">👀 전국 트랙 구경 중 · 카카오 1초 로그인하고 월간 챌린지 도전 🐾</span>
+              <span className="truncate">👀 전국 트랙 구경 중 · 로그인 없이 바로 시작하고 월간 챌린지 도전 🐾</span>
               <button
                 type="button"
                 onClick={() => setGuestLoginPrompt('카카오 1초 로그인하고 우리 강아지도 트랙에 올려보세요 🐾')}
@@ -1009,6 +1033,8 @@ export const App: React.FC = () => {
           <SettingsModal
             open={settingsModalOpen}
             profile={profile}
+            isAnonymous={isAnonymousUser}
+            onLinkKakao={handleLinkKakao}
             onClose={() => setSettingsModalOpen(false)}
             onUpdateProfile={handleUpdateProfile}
             onSignOut={handleSignOut}

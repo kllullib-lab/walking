@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { X, ShieldCheck, AlertOctagon, LogOut } from 'lucide-react';
+import { X, ShieldCheck, AlertOctagon, LogOut, Link2 } from 'lucide-react';
 import type { Profile } from '../types/database';
 
 interface SettingsModalProps {
   open: boolean;
   profile: Profile;
+  isAnonymous?: boolean;
+  onLinkKakao?: () => Promise<void>;
   onClose: () => void;
   onUpdateProfile: (input: { nickname: string; region_code: string }) => Promise<void>;
   onSignOut: () => Promise<void>;
@@ -14,6 +16,8 @@ interface SettingsModalProps {
 export const SettingsModal: React.FC<SettingsModalProps> = ({
   open,
   profile,
+  isAnonymous = false,
+  onLinkKakao,
   onClose,
   onUpdateProfile,
   onSignOut,
@@ -21,6 +25,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 }) => {
   const [nickname, setNickname] = useState(profile.nickname);
   const [saving, setSaving] = useState(false);
+  const [linking, setLinking] = useState(false);
   const [confirmDeleteText, setConfirmDeleteText] = useState('');
   const [showDeleteBox, setShowDeleteBox] = useState(false);
 
@@ -35,6 +40,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
       onClose();
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleLink = async () => {
+    if (!onLinkKakao || linking) return;
+    setLinking(true);
+    try {
+      await onLinkKakao();
+    } finally {
+      setLinking(false);
     }
   };
 
@@ -69,6 +84,24 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             {saving ? '저장 중...' : '변경사항 저장'}
           </button>
         </form>
+
+        {/* 익명 프로필 유저용 선택형 카카오 백업 연결 */}
+        {isAnonymous && onLinkKakao && (
+          <div className="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-3.5 space-y-2.5">
+            <div className="text-xs text-amber-200 leading-relaxed break-keep">
+              <strong>현재 기기 전용 프로필</strong>로 이용 중이에요. 브라우저 캐시를 지우거나 휴대폰을 바꿔도 산책 기록을 잃지 않으려면 카카오를 연결해 두세요.
+            </div>
+            <button
+              type="button"
+              disabled={linking}
+              onClick={() => void handleLink()}
+              className="w-full py-2.5 rounded-xl bg-[#FEE500] text-[#191919] text-xs font-black flex items-center justify-center gap-1.5 disabled:opacity-60"
+            >
+              <Link2 className="w-4 h-4" />
+              {linking ? '카카오 연결 중...' : '카카오 계정 연결해서 기록 영구 보관'}
+            </button>
+          </div>
+        )}
 
         {/* Zero Location Leak 안내 */}
         <div className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-3.5 text-xs text-emerald-200 flex gap-2.5">
