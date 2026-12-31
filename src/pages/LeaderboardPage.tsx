@@ -45,6 +45,7 @@ interface LeaderboardPageProps {
   onQuickSimulateWalk?: () => void;
   myWalks?: Pick<WalkRecord, 'distance_m' | 'ended_at'>[];
   onUpdateCosmetics?: (next: EquippedCosmetics) => void;
+  myAvatarUrl?: string | null;
 }
 
 export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
@@ -61,6 +62,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
   onQuickSimulateWalk,
   myWalks = [],
   onUpdateCosmetics,
+  myAvatarUrl,
 }) => {
   const [reportTarget, setReportTarget] = useState<LeaderboardEntry | null>(null);
   const [reportReason, setReportReason] = useState('차량/자전거 등 비정상 속도 의심');
@@ -167,9 +169,9 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
       <div className="simple-mode-hide"><HallOfFameBanner winner={hallOfFame} /></div>
 
       {/* v1.2 일러스트 트랙 맵 랭킹 (TOP 3 + 내 앞 1명 + 나 + 내 뒤 1명) */}
-      {ranked.length > 0 && (
+      {(
         <TrackMapLeaderboard
-          ranked={ranked}
+          ranked={ranked.length > 0 ? ranked : [{ rank: 1, user_id: myUserId, nickname: '나', partner_name: '나', partner_emoji: '🐶', avatar_url: myAvatarUrl ?? null, breed: '', region_code: '', region_name: '', league: selectedLeague, total_distance_m: 0, walk_count: 0, consecutive_wins: 0 }]}
           myUserId={myUserId}
           myCosmetics={myCosmetics}
           myLifetimeDistanceM={myLifetimeDistanceM}

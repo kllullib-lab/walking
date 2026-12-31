@@ -896,6 +896,7 @@ export const App: React.FC = () => {
                   onQuickSimulateWalk={isDemoMode ? handleQuickSimulateWalk : undefined}
                   myWalks={walks}
                   onUpdateCosmetics={handleUpdateCosmetics}
+                  myAvatarUrl={profile.avatar_url}
                 />
               }
             />
