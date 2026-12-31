@@ -567,7 +567,8 @@ export const App: React.FC = () => {
     };
 
     if (supabase && !isDemoMode) {
-      const { data: insertedPartner } = await supabase
+      await supabase.from('profiles').upsert({ id: profile.id, nickname: profile.nickname, region_code: profile.region_code });
+      const { data: insertedPartner, error: partnerErr } = await supabase
         .from('partners')
         .insert({
           user_id: profile.id,
@@ -579,6 +580,10 @@ export const App: React.FC = () => {
         })
         .select('*')
         .single();
+      if (partnerErr) {
+        setEntryToast(`파트너 저장 실패: ${partnerErr.message}`);
+        throw partnerErr;
+      }
       if (insertedPartner) {
         created = insertedPartner as Partner;
       }
