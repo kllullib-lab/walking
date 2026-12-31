@@ -42,20 +42,20 @@ export const NewYearChallengeBanner: React.FC<NewYearChallengeBannerProps> = ({
       <div className="rounded-2xl bg-gradient-to-r from-amber-500/15 via-yellow-400/10 to-orange-500/15 border border-amber-400/40 px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-sm">
         <div className="min-w-0">
           <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-black text-amber-200">
-              <Clock className="w-3 h-3 text-yellow-300" />
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-black text-amber-800">
+              <Clock className="w-3 h-3 text-amber-700" />
               {countdown.badgeText}
             </span>
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-300">
+            <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-700">
               <Sparkles className="w-2.5 h-2.5" />
               오픈 예고
             </span>
-            <span className="text-[10px] font-bold text-amber-200/80">{state.periodLabel}</span>
+            <span className="text-[10px] font-bold text-amber-800/80">{state.periodLabel}</span>
           </div>
-          <p className="text-xs font-black text-white mt-1 truncate">
+          <p className="text-xs font-black text-slate-900 mt-1 truncate">
             🌅 2027 새해 첫 산책 챌린지 · 0원 황금 프레임 한정 해금
           </p>
-          <p className="text-[11px] text-amber-100/80 mt-0.5">
+          <p className="text-[11px] text-amber-900 mt-0.5">
             1월 첫 주 1회만 걸어도 &apos;{state.title}&apos; 칭호 + 황금 프레임 자동 지급!
           </p>
         </div>
@@ -75,16 +75,16 @@ export const NewYearChallengeBanner: React.FC<NewYearChallengeBannerProps> = ({
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-yellow-300 text-slate-950 text-[10px] font-black">
               🌅 2027 신년 한정
             </span>
-            <span className="text-[10px] font-bold text-amber-200">
+            <span className="text-[10px] font-bold text-amber-800">
               종료까지 D-{state.daysRemaining}
             </span>
           </div>
-          <p className="text-xs font-black text-white mt-1">
+          <p className="text-xs font-black text-slate-900 mt-1">
             {state.rewardUnlocked
               ? `🎉 '${state.title}' 칭호 & 황금 프레임 해금 완료!`
               : `새해 첫 산책 1회 완료 시 0원 황금 프레임 즉시 해금!`}
           </p>
-          <p className="text-[11px] text-amber-100/80 mt-0.5">
+          <p className="text-[11px] text-amber-900 mt-0.5">
             {state.rewardUnlocked
               ? `신년 첫 주 ${state.completedWalkCount}회 완주 · 결과 포토카드에도 신년 황금 스탬프가 찍혀요.`
               : `50m 이상 산책 1회만 기록하면 '${state.title}' 한정 칭호가 자동 열려요.`}
