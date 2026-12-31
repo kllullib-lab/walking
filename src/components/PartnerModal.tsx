@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Plus, Trash2 } from 'lucide-react';
 import type { LeagueType, Partner } from '../types/database';
+import { uploadAvatar, deleteAvatar } from '../utils/avatarUpload';
 
 interface PartnerModalProps {
   open: boolean;
@@ -8,6 +9,9 @@ interface PartnerModalProps {
   onClose: () => void;
   onAddPartner: (input: { name: string; breed: string; league: LeagueType; emoji: string }) => Promise<void>;
   onDeletePartner: (partnerId: string) => Promise<void>;
+  userId?: string;
+  avatarUrl?: string | null;
+  onAvatarChange?: (url: string | null) => void;
 }
 
 const DOG_EMOJIS = ['🐶', '🐕', '🐩', '🐕‍🦺', '🦴'];
@@ -19,14 +23,18 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
   onClose,
   onAddPartner,
   onDeletePartner,
+  userId,
+  avatarUrl,
+  onAvatarChange,
 }) => {
   const [name, setName] = useState('');
   const [breed, setBreed] = useState('');
   const [league, setLeague] = useState<LeagueType>('dog');
   const [emoji, setEmoji] = useState('🐶');
   const [submitting, setSubmitting] = useState(false);
-  const [photo, setPhoto] = useState<string | null>(() => localStorage.getItem('walkking-partner-photo'));
-  const handlePhoto = (f: File | undefined) => { if(!f) return; const img=new Image(); const url=URL.createObjectURL(f); img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!;const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,256,256);const d=c.toDataURL('image/jpeg',0.82);localStorage.setItem('walkking-partner-photo',d);setPhoto(d);URL.revokeObjectURL(url);};img.src=url; };
+  const [photo, setPhoto] = useState<string | null>(avatarUrl ?? null);
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const handlePhoto = async (f: File | undefined) => { if(!f) return; if(!userId){setPhotoError('로그인 후 사진을 올릴 수 있어요.');return;} try{const u=await uploadAvatar(f,userId);setPhoto(u);onAvatarChange?.(u);}catch(e){setPhotoError(e instanceof Error?e.message:'사진 업로드에 실패했어요.');} };
 
   if (!open) return null;
 
@@ -125,8 +133,11 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
           <label className="flex items-center gap-3 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 cursor-pointer">
             {photo ? <img src={photo} alt="" className="w-10 h-10 rounded-full object-cover" /> : <span className="text-xl">📷</span>}
             <span className="text-xs font-bold text-slate-300">본인 강아지 사진 넣기</span>
-            <input type="file" accept="image/*" className="hidden" onChange={(e)=>handlePhoto(e.target.files?.[0])} />
+            <input type="file" accept="image/*" className="hidden" onChange={(e)=>void handlePhoto(e.target.files?.[0])} />
           </label>
+          <p className="text-[11px] text-slate-400">원본 사진과 위치 정보(EXIF)는 저장되지 않으며, 트랙 표시용 작은 썸네일만 저장됩니다.</p>
+          {photoError && <p className="text-[11px] text-rose-400">{photoError}</p>}
+          {photo && userId && <button type="button" onClick={()=>{void deleteAvatar(userId);setPhoto(null);onAvatarChange?.(null);}} className="text-[11px] font-bold text-rose-400">사진 삭제</button>}
           <div className="flex gap-2">
             {emojiList.map((e) => (
               <button

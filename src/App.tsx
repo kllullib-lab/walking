@@ -185,6 +185,7 @@ export const App: React.FC = () => {
           equipped_trail: existingProfile.equipped_trail || 'none',
           equipped_hat: existingProfile.equipped_hat || 'none',
           referral_source: existingProfile.referral_source ?? null,
+          avatar_url: existingProfile.avatar_url ?? null,
           created_at: existingProfile.created_at || new Date().toISOString(),
         };
       } else {
@@ -1043,6 +1044,9 @@ export const App: React.FC = () => {
             onClose={() => setPartnerModalOpen(false)}
             onAddPartner={handleAddPartner}
             onDeletePartner={handleDeletePartner}
+            userId={profile.id}
+            avatarUrl={profile.avatar_url}
+            onAvatarChange={(url) => setProfile((prev) => ({ ...prev, avatar_url: url }))}
           />
           <SettingsModal
             open={settingsModalOpen}

@@ -251,7 +251,7 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
                     isMe ? 'w-12 h-12 text-2xl' : 'w-10 h-10 text-xl'
                   }`}
                 >
-                  {entry.partner_emoji}
+                  {entry.avatar_url ? <img src={entry.avatar_url} alt="" className="w-full h-full rounded-full object-cover" onError={(e)=>{(e.target as HTMLImageElement).style.display='none';}} /> : entry.partner_emoji}
                 </div>
                 <span
                   className={`absolute -bottom-1 -right-1 min-w-[20px] h-[20px] px-1 rounded-full text-[10px] font-black flex items-center justify-center border-2 border-slate-950 shadow ${

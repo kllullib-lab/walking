@@ -25,6 +25,7 @@ export interface Profile {
   equipped_hat?: string;
   referral_source?: string | null;
   created_at: string;
+  avatar_url?: string | null;
 }
 
 export interface Partner {
@@ -82,6 +83,7 @@ export interface LeaderboardEntry {
   nickname: string;
   partner_name: string;
   partner_emoji: string;
+  avatar_url?: string | null;
   breed: string;
   region_code: string;
   region_name: string;
