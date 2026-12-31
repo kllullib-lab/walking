@@ -21,6 +21,7 @@ export const NewYearChallengeBanner: React.FC<NewYearChallengeBannerProps> = ({
   now,
 }) => {
   const [liveNow, setLiveNow] = useState<Date>(() => now ?? new Date());
+  const [detailOpen, setDetailOpen] = useState(false);
   const effectiveNow = now ?? liveNow;
   const state = getNewYearChallengeState(walks, effectiveNow);
   const countdown = getNewYearCountdown(effectiveNow);
@@ -39,30 +40,22 @@ export const NewYearChallengeBanner: React.FC<NewYearChallengeBannerProps> = ({
 
   if (state.phase === 'teaser') {
     return (
-      <div className="rounded-2xl bg-gradient-to-r from-amber-500/15 via-yellow-400/10 to-orange-500/15 border border-amber-400/40 px-3.5 py-2.5 flex items-center justify-between gap-2.5 shadow-sm">
-        <div className="min-w-0">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-400/20 border border-amber-400/40 text-[10px] font-black text-amber-800">
-              <Clock className="w-3 h-3 text-amber-700" />
-              {countdown.badgeText}
-            </span>
-            <span className="inline-flex items-center gap-0.5 text-[10px] font-black text-amber-700">
-              <Sparkles className="w-2.5 h-2.5" />
-              오픈 예고
-            </span>
-            <span className="text-[10px] font-bold text-amber-800/80">{state.periodLabel}</span>
+      <>
+        <button type="button" onClick={() => setDetailOpen(true)} className="w-full rounded-2xl bg-gradient-to-r from-amber-500/15 via-yellow-400/10 to-orange-500/15 border border-amber-400/40 px-3.5 py-2.5 flex items-center justify-between gap-2 text-left">
+          <span className="text-xs font-black text-slate-900 truncate">🌅 2027 새해 첫 산책 챌린지</span>
+          <span className="text-[11px] font-black text-amber-800 shrink-0">{countdown.badgeText}</span>
+        </button>
+        {detailOpen && (
+          <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={() => setDetailOpen(false)}>
+            <div className="w-full max-w-sm rounded-3xl bg-white p-5 space-y-2" onClick={(e) => e.stopPropagation()}>
+              <h3 className="text-base font-black text-slate-900">🌅 2027 새해 첫 산책 챌린지</h3>
+              <p className="text-xs font-bold text-amber-800">{countdown.badgeText} · {state.periodLabel}</p>
+              <p className="text-sm text-slate-700">1월 첫 주 1회만 걸어도 '{state.title}' 칭호 + 황금 프레임 자동 지급!</p>
+              <button type="button" onClick={() => setDetailOpen(false)} className="w-full py-2.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black">닫기</button>
+            </div>
           </div>
-          <p className="text-xs font-black text-slate-900 mt-1 truncate">
-            🌅 2027 새해 첫 산책 챌린지 · 0원 황금 프레임 한정 해금
-          </p>
-          <p className="text-[11px] text-amber-900 mt-0.5">
-            1월 첫 주 1회만 걸어도 &apos;{state.title}&apos; 칭호 + 황금 프레임 자동 지급!
-          </p>
-        </div>
-        <span className="text-2xl shrink-0" aria-hidden="true">
-          🌅
-        </span>
-      </div>
+        )}
+      </>
     );
   }
 

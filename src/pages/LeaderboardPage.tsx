@@ -117,11 +117,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
             <Trophy className="w-5 h-5 text-amber-400" />
             전국 주간 산책왕
           </h1>
-          <p className="text-xs text-slate-400">주간 랭킹 매주 월요일 리셋 · 누적 거리는 평생 기록</p>
-        </div>
-        <span className="rounded-xl bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1.5 text-[11px] font-bold text-emerald-300 shrink-0">
-          🇰🇷 전국 통합
-        </span>
+                  </div>
       </div>
 
       {/* v1.3.3 첫 방문 10초 온보딩 3스텝 카드 */}
@@ -180,29 +176,13 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
           onQuickSimulateWalk={onQuickSimulateWalk}
         />
       )}
-
-
-
-      {/* v1.3.3 소수 참여(0~3명) 트랙 친화형 선두 유도 배지 */}
-      {ranked.length <= 3 && (
-        <div className="rounded-2xl bg-emerald-500/10 border border-emerald-400/35 px-3.5 py-2.5 flex items-center justify-between gap-2">
-          <p className="text-xs font-bold text-emerald-200 leading-snug">
-            베타 1기 선두 자리! 지금 걸으면 바로 TOP 3에 올라가요 🐾
-          </p>
-          <span className="shrink-0 rounded-lg bg-emerald-500/20 px-2 py-0.5 text-[10px] font-black text-emerald-300">
-            TOP 3 기회
-          </span>
-        </div>
-      )}
-
       {/* 하단 상시 노출 전체 순위 리스트 ('맵 표시' 배지 연동) */}
       <div className="space-y-2">
         <div className="flex items-center justify-between px-1">
           <h3 className="text-xs font-black text-slate-300">
             전체 순위 리스트 ({ranked.length}명)
           </h3>
-          <span className="text-[11px] text-slate-500">1~3위 금·은·동 프레임 자동 부여</span>
-        </div>
+                  </div>
 
         {ranked.length === 0 ? (
           <div className="rounded-2xl bg-slate-900 border border-slate-800 p-8 text-center space-y-2">
@@ -242,19 +222,6 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                   <div className="min-w-0">
                     <div className="text-sm font-bold truncate flex items-center gap-1.5">
                       <span>{entry.partner_name}</span>
-                      {onTrack && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-bold shrink-0">
-                          맵 표시
-                        </span>
-                      )}
-                      {entry.consecutive_wins >= 2 && (
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300 font-bold shrink-0">
-                          👑{entry.consecutive_wins}연속
-                        </span>
-                      )}
-                    </div>
-                    <div className="text-xs text-slate-400 truncate">
-                      {entry.nickname} · 주간 {entry.walk_count}회
                     </div>
                   </div>
                 </div>

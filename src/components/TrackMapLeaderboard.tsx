@@ -64,15 +64,9 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
       {/* 헤더 */}
       <div className="flex items-start justify-between gap-2">
         <div>
-          <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-            🗺️ 가상 일러스트 트랙 · 실제 위치 미노출
-          </span>
           <h2 className="text-sm font-black text-white mt-1.5">
             {theme.emoji} {theme.month}월 전국 트랙 · {theme.shortTitle} ({(goalDistanceM / 1000).toFixed(0)}km)
           </h2>
-          <p className="text-[11px] text-slate-400">
-            TOP 3 + 내 앞·뒤 라이벌 + 나 자동 간격 분산 ({visibleEntries.length}명 노출)
-          </p>
         </div>
 
         {onQuickSimulateWalk && (

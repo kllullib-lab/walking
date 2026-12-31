@@ -775,16 +775,6 @@ export const App: React.FC = () => {
       <BrowserRouter>
         <div className="min-h-screen bg-slate-950 overflow-x-hidden text-white">
           <InAppBrowserBanner />
-          <div className="fixed bottom-24 right-3 z-50">
-            <button
-              type="button"
-              onClick={() => setUiTheme((prev) => getNextUiTheme(prev))}
-              aria-label="화면 모드 전환"
-              className="px-2.5 py-1 rounded-full bg-slate-900/90 border border-slate-700/80 text-[11px] font-bold text-slate-200 shadow-sm backdrop-blur"
-            >
-              {uiTheme === 'simple' ? '🌙 다크' : '☀️ 심플'}
-            </button>
-          </div>
 
           {isDemoMode && (
             <div className="bg-indigo-600/90 text-white text-[11px] font-bold text-center py-1.5 px-3">
