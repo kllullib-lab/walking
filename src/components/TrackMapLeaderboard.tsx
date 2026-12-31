@@ -241,7 +241,8 @@ export const TrackMapLeaderboard: React.FC<TrackMapLeaderboardProps> = ({
                   />
                 )}
 
-                {hatBadge && (
+                {entry.rank===1 && <span className="absolute -top-4 left-1/2 -translate-x-1/2 text-base z-10 drop-shadow">👑</span>}
+                {hatBadge && entry.rank!==1 && (
                   <span className="absolute -top-3 right-0 text-sm pointer-events-none select-none z-10 drop-shadow">
                     {hatBadge}
                   </span>

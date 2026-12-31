@@ -1,4 +1,4 @@
-const CACHE_NAME = 'walkking-shell-v142';
+const CACHE_NAME = 'walkking-shell-v143';
 const APP_SHELL = ['/', '/index.html', '/manifest.webmanifest', '/icons/icon-192.svg', '/icons/icon-512.svg'];
 
 self.addEventListener('install', (event) => {
