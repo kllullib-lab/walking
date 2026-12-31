@@ -25,6 +25,8 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
   const [league, setLeague] = useState<LeagueType>('dog');
   const [emoji, setEmoji] = useState('🐶');
   const [submitting, setSubmitting] = useState(false);
+  const [photo, setPhoto] = useState<string | null>(() => localStorage.getItem('walkking-partner-photo'));
+  const handlePhoto = (f: File | undefined) => { if(!f) return; const img=new Image(); const url=URL.createObjectURL(f); img.onload=()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d')!;const m=Math.min(img.width,img.height);x.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,256,256);const d=c.toDataURL('image/jpeg',0.82);localStorage.setItem('walkking-partner-photo',d);setPhoto(d);URL.revokeObjectURL(url);};img.src=url; };
 
   if (!open) return null;
 
@@ -120,6 +122,11 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
             </button>
           </div>
 
+          <label className="flex items-center gap-3 rounded-xl bg-slate-950 border border-slate-800 px-3.5 py-2.5 cursor-pointer">
+            {photo ? <img src={photo} alt="" className="w-10 h-10 rounded-full object-cover" /> : <span className="text-xl">📷</span>}
+            <span className="text-xs font-bold text-slate-300">본인 강아지 사진 넣기</span>
+            <input type="file" accept="image/*" className="hidden" onChange={(e)=>handlePhoto(e.target.files?.[0])} />
+          </label>
           <div className="flex gap-2">
             {emojiList.map((e) => (
               <button

@@ -216,7 +216,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="w-7 text-center font-black text-base shrink-0">{medal}</div>
                   <div className={`relative w-9 h-9 rounded-full bg-slate-950 flex items-center justify-center text-lg shrink-0 ${ringClass}`}>
-                    {entry.partner_emoji}
+                    {isMe && localStorage.getItem('walkking-partner-photo') ? <img src={localStorage.getItem('walkking-partner-photo')!} alt="" className="w-full h-full rounded-full object-cover" /> : entry.partner_emoji}
                     {hat && <span className="absolute -top-2 -right-1 text-[11px]">{hat}</span>}
                   </div>
                   <div className="min-w-0">
