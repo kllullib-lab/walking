@@ -204,7 +204,7 @@ export const ResultPage: React.FC<ResultPageProps> = ({
 
       ctx.fillStyle = 'rgba(255,255,255,0.62)';
       ctx.font = 'bold 24px sans-serif';
-      ctx.fillText('나는야 산책왕이될꺼야 · 집 주소·경로 비저장 안심 랭킹', 64, 1312);
+      ctx.fillText('walking-taupe.vercel.app', 64, 1312);
 
       // 7. v1.3.2 우측 하단 인장 도장 (평시 '🐾 산책 완료!' / 신년 첫 주 '🌅 2027 새해 완주' 황금 스탬프, 0 Bytes)
       const stampText = formatStampDateBadge(activeDraft.endedAt);
