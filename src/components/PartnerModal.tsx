@@ -9,6 +9,7 @@ interface PartnerModalProps {
   onClose: () => void;
   onAddPartner: (input: { name: string; breed: string; league: LeagueType; emoji: string }) => Promise<void>;
   onDeletePartner: (partnerId: string) => Promise<void>;
+  onRenamePartner?: (partnerId: string, name: string) => Promise<void>;
   userId?: string;
   avatarUrl?: string | null;
   onAvatarChange?: (url: string | null) => void;
@@ -23,6 +24,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
   onClose,
   onAddPartner,
   onDeletePartner,
+  onRenamePartner,
   userId,
   avatarUrl,
   onAvatarChange,
@@ -34,6 +36,8 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
   const [submitting, setSubmitting] = useState(false);
   const [photo, setPhoto] = useState<string | null>(avatarUrl ?? null);
   const [photoError, setPhotoError] = useState<string | null>(null);
+  const [editId, setEditId] = useState<string | null>(null);
+  const [editName, setEditName] = useState('');
   const handlePhoto = async (f: File | undefined) => { if(!f) return; if(!userId){setPhotoError('로그인 후 사진을 올릴 수 있어요.');return;} try{const u=await uploadAvatar(f,userId);setPhoto(u);onAvatarChange?.(u);}catch(e){setPhotoError(e instanceof Error?e.message:'사진 업로드에 실패했어요.');} };
 
   if (!open) return null;
@@ -77,7 +81,17 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
             >
               <div className="text-sm">
                 <span className="mr-1.5">{p.emoji}</span>
-                <strong>{p.name}</strong>
+                {editId === p.id ? (
+                  <span className="inline-flex items-center gap-1">
+                    <input value={editName} onChange={(e)=>setEditName(e.target.value)} maxLength={20} className="rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-sm text-white w-28" />
+                    <button type="button" onClick={()=>{if(editName.trim()){void onRenamePartner?.(p.id, editName.trim());setEditId(null);}}} className="text-[11px] font-black text-amber-300">저장</button>
+                  </span>
+                ) : (
+                  <>
+                    <strong>{p.name}</strong>
+                    <button type="button" onClick={()=>{setEditId(p.id);setEditName(p.name);}} className="ml-2 text-[11px] font-bold text-slate-400">수정</button>
+                  </>
+                )}
                 <span className="text-xs text-slate-400 ml-1.5">
                   {p.breed} · {p.league === 'doll' ? '솜뭉치 리그' : '강아지 리그'}
                 </span>

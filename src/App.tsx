@@ -595,6 +595,14 @@ export const App: React.FC = () => {
     }
   };
 
+  const handleRenamePartner = async (partnerId: string, name: string) => {
+    if (supabase && !isDemoMode) {
+      const { error } = await supabase.from('partners').update({ name }).eq('id', partnerId);
+      if (error) { setEntryToast(`이름 수정 실패: ${error.message}`); return; }
+    }
+    setPartners((prev) => prev.map((p) => (p.id === partnerId ? { ...p, name } : p)));
+  };
+
   const handleDeletePartner = async (partnerId: string) => {
     if (supabase && !isDemoMode) {
       await supabase.from('partners').delete().eq('id', partnerId);
@@ -1050,6 +1058,7 @@ export const App: React.FC = () => {
             onClose={() => setPartnerModalOpen(false)}
             onAddPartner={handleAddPartner}
             onDeletePartner={handleDeletePartner}
+            onRenamePartner={handleRenamePartner}
             userId={profile.id}
             avatarUrl={profile.avatar_url}
             onAvatarChange={(url) => setProfile((prev) => ({ ...prev, avatar_url: url }))}
