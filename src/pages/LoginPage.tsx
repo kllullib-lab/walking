@@ -63,7 +63,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onEnterDemo }) => {
       <div className="text-6xl mb-4">🐾</div>
       <h1 className="text-3xl font-black tracking-tight">나는야 산책왕이될꺼야</h1>
       <p className="text-sm text-slate-400 mt-2 max-w-xs break-keep">
-        설치·로그인 없이 바로 시작하는 전국 강아지·솜뭉치 산책 랭킹 & 월간 랜드마크 챌린지
+        설치·로그인 없이 바로 시작하는 전국 강아지·최애 산책 랭킹 & 월간 랜드마크 챌린지
       </p>
 
       <div className="mt-6 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 px-4 py-3 text-xs text-emerald-300 flex items-center gap-2 max-w-xs">

@@ -304,7 +304,7 @@ export const WalkPage: React.FC<WalkPageProps> = ({
                   <span className="text-xs">{selected ? '☑' : '☐'}</span>
                   <span>{p.emoji} {p.name}</span>
                   <span className="text-[11px] opacity-75">
-                    {p.league === 'doll' ? '솜뭉치' : '강아지'}
+                    {p.league === 'doll' ? '최애' : '강아지'}
                   </span>
                 </button>
               );

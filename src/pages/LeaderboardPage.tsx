@@ -125,7 +125,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
       {/* v1.3.3 첫 방문 10초 온보딩 3스텝 카드 */}
       <div className="simple-mode-hide"><QuickOnboardingCard /></div>
 
-      {/* 강아지 / 솜뭉치 리그 탭 */}
+      {/* 강아지 / 최애 리그 탭 */}
       <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-slate-900 border border-slate-800">
         <button
           type="button"
@@ -143,7 +143,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
             selectedLeague === 'doll' ? 'bg-amber-400 text-slate-950' : 'text-slate-400'
           }`}
         >
-          🧸 솜뭉치(인형) 리그
+          🧸 최애 리그
         </button>
       </div>
 

@@ -183,7 +183,7 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
         </div>
       </div>
 
-      {/* 내 파트너(강아지·솜뭉치) 개별 누적 거리 & 계급 */}
+      {/* 내 파트너(강아지·최애) 개별 누적 거리 & 계급 */}
       <div className="rounded-2xl bg-slate-900 border border-slate-800 p-4 space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-bold">내 산책 파트너 ({partners.length})</h2>

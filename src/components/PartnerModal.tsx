@@ -51,7 +51,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
     try {
       await onAddPartner({
         name: name.trim(),
-        breed: breed.trim() || (league === 'dog' ? '사랑스러운 댕댕이' : '소중한 솜뭉치'),
+        breed: breed.trim() || (league === 'dog' ? '사랑스러운 댕댕이' : '소중한 최애'),
         league,
         emoji,
       });
@@ -93,7 +93,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                   </>
                 )}
                 <span className="text-xs text-slate-400 ml-1.5">
-                  {p.breed} · {p.league === 'doll' ? '솜뭉치 리그' : '강아지 리그'}
+                  {p.breed} · {p.league === 'doll' ? '최애 리그' : '강아지 리그'}
                 </span>
               </div>
               {partners.length > 1 && (
@@ -140,7 +140,7 @@ export const PartnerModal: React.FC<PartnerModalProps> = ({
                   : 'bg-slate-950 text-slate-400 border-slate-800'
               }`}
             >
-              🧸 솜뭉치 리그
+              🧸 최애 리그
             </button>
           </div>
 

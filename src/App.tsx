@@ -270,7 +270,7 @@ export const App: React.FC = () => {
       });
       setWalks(loadedWalks);
 
-      // 4. 주간 리더보드 (강아지 + 솜뭉치 통합 조회)
+      // 4. 주간 리더보드 (강아지 + 최애 통합 조회)
       const [dogLbRes, dollLbRes, sponsorRes, reqRes] = await Promise.all([
         supabase.rpc('get_weekly_leaderboard', {
           p_region_code: DISTRICT_ALL_CODE,
