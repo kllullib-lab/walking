@@ -304,7 +304,7 @@ export const ActivityPage: React.FC<ActivityPageProps> = ({
           <button
             type="button"
             onClick={() => {
-              setFeedbackNotice('1분 베타 피드백 설문 링크를 준비 중이에요! 연결 즉시 바로 참여할 수 있어요 🐾');
+              setFeedbackNotice('1분 베타 피드백 설문 링크를 준비 중이에요! 연결 즉시 바로 참여할 수 있어요');
               window.setTimeout(() => setFeedbackNotice(null), 2600);
             }}
             className="w-full rounded-2xl bg-slate-900/70 border border-slate-800/80 hover:border-slate-700 px-4 py-3 flex items-center justify-between gap-3 text-left transition"

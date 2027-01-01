@@ -91,7 +91,7 @@ export const LeaderboardPage: React.FC<LeaderboardPageProps> = ({
   const handleCheerClick = async (entry: LeaderboardEntry) => {
     if (!onCheerNeighbor) return;
     if (entry.cheered_by_me) {
-      setStatusNotice(`오늘 이미 ${entry.partner_name}에게 응원 발바닥을 보냈어요 🐾`);
+      setStatusNotice(`오늘 이미 ${entry.partner_name}에게 응원 발바닥을 보냈어요`);
       window.setTimeout(() => setStatusNotice(null), 2200);
       return;
     }

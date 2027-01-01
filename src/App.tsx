@@ -397,7 +397,7 @@ export const App: React.FC = () => {
   }, [leaderboard, profile.id, selectedLeague]);
 
   const handleUpdateCosmetics = (next: EquippedCosmetics) => {
-    if (!requireLogin('꾸미기를 저장하려면 1초 로그인이 필요해요 ✨')) return;
+    if (!requireLogin('꾸미기를 저장하려면 1초 로그인이 필요해요')) return;
     setCosmetics(next);
     saveEquippedCosmetics(next);
     if (supabase && !isDemoMode) {
@@ -413,7 +413,7 @@ export const App: React.FC = () => {
   };
 
   const handleSaveWalk = async (draft: PendingWalkDraft) => {
-    if (!requireLogin('산책 기록을 동네 랭킹에 올리려면 1초 로그인이 필요해요 🐾')) return;
+    if (!requireLogin('산책 기록을 동네 랭킹에 올리려면 1초 로그인이 필요해요')) return;
     const avgSpeed = Number(((draft.distanceM / Math.max(1, draft.durationSec)) * 3.6).toFixed(2));
     const coPartnerIds = draft.coPartnerIds ?? [];
     let savedWalkId = `walk-${Date.now()}`;
@@ -643,7 +643,7 @@ export const App: React.FC = () => {
   };
 
   const handleCheerNeighbor = async (targetUserId: string): Promise<boolean> => {
-    if (!requireLogin('이웃 강아지에게 응원 발바닥을 보내려면 1초 로그인이 필요해요 🐾')) return false;
+    if (!requireLogin('이웃 강아지에게 응원 발바닥을 보내려면 1초 로그인이 필요해요')) return false;
     const already = leaderboard.some((e) => e.user_id === targetUserId && e.cheered_by_me);
     if (already) return false;
 
@@ -798,10 +798,10 @@ export const App: React.FC = () => {
 
           {isGuest && (
             <div className="bg-[#FEE500] text-[#191919] text-xs font-black py-2 px-4 flex items-center justify-between gap-2">
-              <span className="truncate">👀 전국 트랙 구경 중 · 로그인 없이 바로 시작하고 월간 챌린지 도전 🐾</span>
+              <span className="truncate">로그인 없이 바로 시작할 수 있어요</span>
               <button
                 type="button"
-                onClick={() => setGuestLoginPrompt('카카오 1초 로그인하고 우리 강아지도 트랙에 올려보세요 🐾')}
+                onClick={() => setGuestLoginPrompt('카카오 1초 로그인하고 우리 강아지도 트랙에 올려보세요')}
                 className="shrink-0 px-3 py-1 rounded-lg bg-[#191919] text-[#FEE500] text-[11px] font-black"
               >
                 1초 시작
@@ -811,7 +811,7 @@ export const App: React.FC = () => {
 
           {!isDemoMode && signedIn && partners.length === 0 && (
             <div className="bg-amber-400 text-slate-950 text-xs font-black py-2 px-4 flex items-center justify-between gap-2">
-              <span>🐾 첫 산책 파트너(강아지·솜뭉치)를 등록해 주세요!</span>
+              <span>산책 파트너를 등록해 주세요</span>
               <button
                 type="button"
                 onClick={() => setPartnerModalOpen(true)}
@@ -979,7 +979,7 @@ export const App: React.FC = () => {
                 onClick={(e) => {
                   if (isGuest) {
                     e.preventDefault();
-                    setGuestLoginPrompt('산책을 측정하고 동네 랭킹에 올리려면 1초 로그인이 필요해요 🐾');
+                    setGuestLoginPrompt('산책을 측정하고 동네 랭킹에 올리려면 1초 로그인이 필요해요');
                   }
                 }}
                 className={({ isActive }) =>

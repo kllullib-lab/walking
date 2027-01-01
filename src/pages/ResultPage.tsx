@@ -187,8 +187,8 @@ export const ResultPage: React.FC<ResultPageProps> = ({
       const rankBadgeLabel = resolutionText
         ? resolutionText
         : myRank && myRank > 0 && myRank <= 50
-        ? `🏆 전국 ${myRank}위 · ${currentTheme.month}월 산책 챌린지 도전하기 🐾`
-        : `🏆 ${currentTheme.month}월 ${currentTheme.shortTitle} 챌린지 도전하기 🐾`;
+        ? `🏆 전국 ${myRank}위 · ${currentTheme.month}월 산책 챌린지 도전하기`
+        : `🏆 ${currentTheme.month}월 ${currentTheme.shortTitle} 챌린지 도전하기`;
       ctx.save();
       ctx.fillStyle = 'rgba(251, 191, 36, 0.18)';
       ctx.strokeStyle = 'rgba(251, 191, 36, 0.7)';
@@ -301,8 +301,8 @@ export const ResultPage: React.FC<ResultPageProps> = ({
     const theme = getCurrentMonthlyTheme(new Date(activeDraft.endedAt));
     const rankPhrase = myRank && myRank <= 50 ? ` (전국 ${myRank}위 도전 중!)` : '';
     const shareText = isNewYearWalkUi
-      ? `🌅 2027 새해 첫 산책 완주! ${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 걸었어요${rankPhrase} 1월 첫 주 한정 0원 황금 프레임 받으러 가요 🐾`
-      : `${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 산책 완료!${rankPhrase} 동네·주소 안 남는 전국 산책왕 ${theme.month}월 ${theme.shortTitle} 챌린지 같이 해요 🐾`;
+      ? `🌅 2027 새해 첫 산책 완주! ${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 걸었어요${rankPhrase} 1월 첫 주 한정 0원 황금 프레임 받으러 가요`
+      : `${withWaGwa(activeDraft.partnerName)} ${formatDistanceKm(activeDraft.distanceM)}km 산책 완료!${rankPhrase} 동네·주소 안 남는 전국 산책왕 ${theme.month}월 ${theme.shortTitle} 챌린지 같이 해요`;
 
     try {
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -313,12 +313,12 @@ export const ResultPage: React.FC<ResultPageProps> = ({
 
         if (canShareFiles) {
           await navigator.share({
-            title: '나는야 산책왕이될꺼야 🐾',
+            title: '나는야 산책왕이될꺼야',
             text: shareText,
             url: shareUrl,
             files: [file],
           });
-          showShareNotice('카톡·인스타 공유가 완료되었어요! 🐾');
+          showShareNotice('카톡·인스타 공유가 완료되었어요!');
           return;
         }
       }
@@ -334,7 +334,7 @@ export const ResultPage: React.FC<ResultPageProps> = ({
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(`${shareText} ${shareUrl}`);
-        showShareNotice('포토카드 저장 + 동네 도전장 링크가 복사되었어요! 🐾');
+        showShareNotice('포토카드 저장 + 동네 도전장 링크가 복사되었어요!');
         return;
       }
     } catch {
